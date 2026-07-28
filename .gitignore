@@ -1,0 +1,88 @@
+# ============ پایتون ============
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+*.log
+
+# ============ محیط و رمزها ============
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.crt
+
+# ============ IDE ============
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============ دیتابیس ============
+*.db
+*.sqlite
+*.sqlite3
+*.pgsql
+*.dump
+
+# ============ پروژه ============
+dist/
+build/
+*.egg-info/
+.eggs/
+*.whl
+*.tar.gz
+*.zip
+
+# ============ لاگ‌ها ============
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ============ تست و گزارش ============
+.pytest_cache/
+coverage/
+*.cover
+htmlcov/
+.tox/
+.mypy_cache/
+
+# ============ فایل‌های موقت ============
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ============ تراویس / CI ============
+.travis.yml
+.gitlab-ci.yml
+.github/
+
+# ============ Docker ============
+*.pid
+docker-compose.override.yml
