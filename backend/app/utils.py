@@ -6,6 +6,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from typing import Optional
 import os
+from sqlalchemy.sql import func
 
 from app.database import get_db
 from app.models import User
