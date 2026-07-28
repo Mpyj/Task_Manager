@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رهبران – QuestBoard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0b;
+      --surface: #141416;
+      --surface-elevated: #1a1a1d;
+      --border: #27272a;
+      --border-focus: #a78bfa;
+      --ink: #fafafa;
+      --ink-muted: #a1a1aa;
+      --ink-dim: #71717a;
+      --accent: #a78bfa;
+      --accent-hover: #8b5cf6;
+      --accent-glow: rgba(167, 139, 250, 0.15);
+      --accent-bg: rgba(167, 139, 250, 0.08);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --gold: #f59e0b;
+      --silver: #a1a1aa;
+      --bronze: #cd853f;
+      --radius: 10px;
+      --radius-lg: 16px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      direction: rtl;
+    }
+
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    /* ── Top Bar ────────────────────────── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      gap: 16px;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink-muted);
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .back-btn:hover {
+      color: var(--ink);
+      border-color: #3f3f46;
+      background: var(--surface-elevated);
+    }
+
+    .back-btn svg { width: 16px; height: 16px; }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Your Rank Card ─────────────────── */
+    .your-rank-card {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 0 0 3px var(--accent-glow);
+      flex-wrap: wrap;
+    }
+
+    .rank-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--accent-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .your-info {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .your-name {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .your-stats {
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      gap: 16px;
+      margin-top: 6px;
+    }
+
+    .your-stats span {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .motivate-text {
+      font-size: 13px;
+      color: var(--accent);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    /* ── Leaderboard List ───────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    .leaderboard-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .leaderboard-item:last-child {
+      border-bottom: none;
+    }
+
+    .leaderboard-item:hover {
+      background: var(--surface-elevated);
+      margin: 0 -12px;
+      padding-left: 12px;
+      padding-right: 12px;
+      border-radius: var(--radius);
+    }
+
+    .rank-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .rank-1 { background: var(--gold); color: #000; }
+    .rank-2 { background: var(--silver); color: #000; }
+    .rank-3 { background: var(--bronze); color: #000; }
+
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a78bfa, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      flex: 1;
+    }
+
+    .user-name {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .user-level {
+      font-size: 12px;
+      color: var(--ink-dim);
+      background: var(--surface-elevated);
+      padding: 2px 8px;
+      border-radius: 12px;
+    }
+
+    .xp-bar-mini {
+      width: 100%;
+      max-width: 120px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin-top: 6px;
+    }
+
+    .xp-bar-fill-mini {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .xp-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      flex-shrink: 0;
+      min-width: 70px;
+      text-align: left;
+    }
+
+    .you-tag {
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+
+    @media (max-width: 500px) {
+      .your-rank-card { flex-direction: column; text-align: center; }
+      .leaderboard-item { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ── Top Bar ──────────────────────────── -->
+    <div class="topbar">
+      <button class="back-btn" onclick="window.history.back()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        بازگشت
+      </button>
+      <h1 class="page-title">
+        <span>🏆</span> رهبران
+      </h1>
+      <div style="width:70px;"></div>
+    </div>
+
+    <!-- ── Your Rank ────────────────────────── -->
+    <div class="your-rank-card">
+      <div class="rank-badge">۴</div>
+      <div class="your-info">
+        <div class="your-name">آرش <span class="you-tag">شما</span></div>
+        <div class="your-stats">
+          <span>🎯 لول ۷</span>
+          <span>⚡ ۲,۴۵۰ XP</span>
+        </div>
+        <div class="motivate-text">
+          فقط ۱۲۰ XP تا رتبه سوم فاصله داری! ادامه بده 🔥
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Leaderboard ──────────────────────── -->
+    <div class="card">
+      <div id="leaderboardList">
+        <!-- JS will populate this -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Leaderboard Data ────────────────────
+    const users = [
+      { rank: 1, name: 'سارا', avatar: 'س', level: 12, xp: 5800, xpMax: 6000, isYou: false },
+      { rank: 2, name: 'علی', avatar: 'ع', level: 10, xp: 4200, xpMax: 5000, isYou: false },
+      { rank: 3, name: 'نرگس', avatar: 'ن', level: 8, xp: 2570, xpMax: 3000, isYou: false },
+      { rank: 4, name: 'آرش', avatar: 'آ', level: 7, xp: 2450, xpMax: 3000, isYou: true },
+      { rank: 5, name: 'رضا', avatar: 'ر', level: 6, xp: 2100, xpMax: 2500, isYou: false },
+      { rank: 6, name: 'مریم', avatar: 'م', level: 5, xp: 1800, xpMax: 2000, isYou: false },
+      { rank: 7, name: 'حسام', avatar: 'ح', level: 5, xp: 1650, xpMax: 2000, isYou: false },
+      { rank: 8, name: 'الهام', avatar: 'ا', level: 4, xp: 1200, xpMax: 1500, isYou: false },
+    ];
+
+    const leaderboardList = document.getElementById('leaderboardList');
+
+    function renderLeaderboard() {
+      let html = '';
+      users.forEach(user => {
+        const rankClass = user.rank <= 3 ? `rank-${user.rank}` : '';
+        const xpPercent = (user.xp / user.xpMax) * 100;
+        const isYou = user.isYou;
+
+        html += `
+          <div class="leaderboard-item" style="${isYou ? 'background: var(--accent-bg); border-radius: var(--radius); padding: 14px 12px; margin: 0 -12px;' : ''}">
+            <div class="rank-num ${rankClass}">${user.rank}</div>
+            <div class="user-avatar">${user.avatar}</div>
+            <div class="user-info">
+              <div class="user-name">
+                ${user.name}
+                ${isYou ? '<span class="you-tag">شما</span>' : ''}
+                <span class="user-level">لول ${user.level}</span>
+              </div>
+              <div class="xp-bar-mini">
+                <div class="xp-bar-fill-mini" style="width: ${xpPercent}%;"></div>
+              </div>
+            </div>
+            <div class="xp-text">${user.xp} XP</div>
+          </div>
+        `;
+      });
+      leaderboardList.innerHTML = html;
+    }
+
+    renderLeaderboard();
+  </script>
+</body>
+</html>

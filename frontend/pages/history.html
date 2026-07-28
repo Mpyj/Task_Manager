@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تاریخچه – QuestBoard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0b;
+      --surface: #141416;
+      --surface-elevated: #1a1a1d;
+      --border: #27272a;
+      --border-focus: #a78bfa;
+      --ink: #fafafa;
+      --ink-muted: #a1a1aa;
+      --ink-dim: #71717a;
+      --accent: #a78bfa;
+      --accent-hover: #8b5cf6;
+      --accent-glow: rgba(167, 139, 250, 0.15);
+      --accent-bg: rgba(167, 139, 250, 0.08);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.15);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.08);
+      --priority-high: #ef4444;
+      --priority-medium: #f59e0b;
+      --priority-low: #22c55e;
+      --radius: 10px;
+      --radius-lg: 16px;
+      --radius-sm: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      direction: rtl;
+    }
+
+    .app-shell {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 20px 40px;
+    }
+
+    /* ── Top Bar ────────────────────────── */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink-muted);
+      padding: 8px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .back-btn:hover {
+      color: var(--ink);
+      border-color: #3f3f46;
+      background: var(--surface-elevated);
+    }
+
+    .back-btn svg { width: 16px; height: 16px; }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Calendar Card ──────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 20px 18px;
+      margin-bottom: 20px;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .month-selector {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .month-selector button {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--ink-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .month-selector button:hover {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: #3f3f46;
+    }
+
+    .month-selector button svg { width: 16px; height: 16px; }
+
+    .month-label {
+      font-size: 16px;
+      font-weight: 600;
+      min-width: 120px;
+      text-align: center;
+    }
+
+    .year-select {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .year-select select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .year-select select:focus {
+      border-color: var(--border-focus);
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .day-header {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-dim);
+      padding: 4px 0;
+    }
+
+    .day-cell {
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      color: var(--ink-dim);
+      transition: all 0.15s;
+      cursor: default;
+    }
+
+    .day-cell.active {
+      background: var(--success-bg);
+      color: var(--success);
+      font-weight: 600;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .day-cell.empty {
+      background: transparent;
+    }
+
+    .calendar-legend {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--ink-dim);
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--success-bg);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    /* ── Task Log ───────────────────────── */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-item {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.15s;
+    }
+
+    .log-item:hover { border-color: #3f3f46; }
+
+    .log-date {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 50px;
+      font-size: 12px;
+      color: var(--ink-dim);
+      flex-shrink: 0;
+    }
+
+    .log-day {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .log-content {
+      flex: 1;
+    }
+
+    .log-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .priority-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .priority-high { background: var(--priority-high); }
+    .priority-medium { background: var(--priority-medium); }
+    .priority-low { background: var(--priority-low); }
+
+    .log-meta {
+      font-size: 12px;
+      color: var(--ink-dim);
+      margin-top: 4px;
+    }
+
+    .log-xp {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-bg);
+      padding: 4px 10px;
+      border-radius: 20px;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--ink-dim);
+    }
+
+    @media (max-width: 600px) {
+      .calendar-grid { gap: 2px; }
+      .day-cell { font-size: 10px; }
+      .log-item { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ── Top Bar ──────────────────────────── -->
+    <div class="topbar">
+      <button class="back-btn" onclick="window.history.back()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        بازگشت
+      </button>
+      <h1 class="page-title">
+        <span>📋</span> تاریخچه
+      </h1>
+      <div style="width:80px;"></div> <!-- spacer for flex balance -->
+    </div>
+
+    <!-- ── Calendar Section ─────────────────── -->
+    <div class="card">
+      <div class="calendar-header">
+        <div class="month-selector">
+          <button id="prevMonthBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="month-label" id="monthLabel">جولای ۲۰۲۶</span>
+          <button id="nextMonthBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <div class="year-select">
+          <label for="yearSelect" style="font-size:13px; color:var(--ink-muted);">سال:</label>
+          <select id="yearSelect">
+            <option value="2025">۲۰۲۵</option>
+            <option value="2026" selected>۲۰۲۶</option>
+            <option value="2027">۲۰۲۷</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Calendar Grid -->
+      <div class="calendar-grid" id="calendarGrid">
+        <div class="day-header">یک</div>
+        <div class="day-header">دو</div>
+        <div class="day-header">سه</div>
+        <div class="day-header">چهار</div>
+        <div class="day-header">پنج</div>
+        <div class="day-header">جمعه</div>
+        <div class="day-header">شنبه</div>
+        <!-- Days inserted by JS -->
+      </div>
+
+      <div class="calendar-legend">
+        <span class="legend-dot"></span>
+        <span>روزهایی که تسک انجام داده‌اید</span>
+      </div>
+    </div>
+
+    <!-- ── Completed Tasks Log ──────────────── -->
+    <div class="card">
+      <div style="font-size:16px; font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+        <span style="color:var(--success);">✓</span> تسک‌های انجام شده
+        <span style="font-size:12px; font-weight:400; color:var(--ink-muted); margin-right:auto;" id="logCount"></span>
+      </div>
+      <div id="taskLogContainer">
+        <!-- Log items will be rendered here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── Sample Completed Tasks Data ────────
+    // Each task: id, title, priority, dateCompleted (YYYY-MM-DD), xp
+    const completedTasks = [
+      { id: 1, title: 'بررسی پروپوزال پروژه', priority: 'high', date: '2026-07-27', xp: 40 },
+      { id: 2, title: 'جلسه استندآپ صبحگاهی', priority: 'medium', date: '2026-07-26', xp: 25 },
+      { id: 3, title: 'به‌روزرسانی وابستگی‌ها', priority: 'low', date: '2026-07-28', xp: 30 },
+      { id: 4, title: 'نوشتن تست واحد برای API', priority: 'high', date: '2026-07-25', xp: 50 },
+      { id: 5, title: 'برنامه‌ریزی بک‌لاگ اسپرینت', priority: 'medium', date: '2026-07-24', xp: 20 },
+      { id: 6, title: 'رفع باگ صفحه ورود', priority: 'high', date: '2026-07-23', xp: 45 },
+      { id: 7, title: 'طراحی رابط کاربری جدید', priority: 'low', date: '2026-07-22', xp: 35 },
+      { id: 8, title: 'بهینه‌سازی کوئری‌های دیتابیس', priority: 'medium', date: '2026-07-21', xp: 30 },
+      { id: 9, title: 'مستندسازی API', priority: 'low', date: '2026-07-20', xp: 25 },
+      { id: 10, title: 'برگزاری جلسه بازبینی کد', priority: 'medium', date: '2026-07-19', xp: 20 },
+      { id: 11, title: 'پیاده‌سازی احراز هویت', priority: 'high', date: '2026-07-18', xp: 55 },
+      { id: 12, title: 'تست بارگذاری سرور', priority: 'high', date: '2026-07-17', xp: 60 },
+      { id: 13, title: 'رفع تداخل مرج', priority: 'medium', date: '2026-07-16', xp: 30 },
+      { id: 14, title: 'به‌روزرسانی کتابخانه‌ها', priority: 'low', date: '2026-07-15', xp: 25 },
+      { id: 15, title: 'بررسی امنیتی', priority: 'high', date: '2026-07-14', xp: 50 },
+    ];
+
+    // ── State ──────────────────────────────
+    let currentMonth = 6; // July (0-indexed)
+    let currentYear = 2026;
+
+    // Persian month names
+    const persianMonths = [
+      'ژانویه', 'فوریه', 'مارس', 'آوریل', 'مه', 'ژوئن',
+      'جولای', 'اوت', 'سپتامبر', 'اکتبر', 'نوامبر', 'دسامبر'
+    ];
+
+    // ── DOM Elements ────────────────────────
+    const monthLabel = document.getElementById('monthLabel');
+    const yearSelect = document.getElementById('yearSelect');
+    const calendarGrid = document.getElementById('calendarGrid');
+    const taskLogContainer = document.getElementById('taskLogContainer');
+    const logCount = document.getElementById('logCount');
+
+    // ── Helpers ─────────────────────────────
+    function getDatesWithTasks(year, month) {
+      const dateSet = new Set();
+      completedTasks.forEach(task => {
+        const [y, m, d] = task.date.split('-').map(Number);
+        if (y === year && (m - 1) === month) {
+          dateSet.add(d);
+        }
+      });
+      return dateSet;
+    }
+
+    function renderCalendar() {
+      const year = currentYear;
+      const month = currentMonth;
+      monthLabel.textContent = `${persianMonths[month]} ${year}`;
+      yearSelect.value = year;
+
+      const activeDays = getDatesWithTasks(year, month);
+
+      // Get first day of month (0=Sunday, 1=Monday, ..., 6=Saturday)
+      const firstDay = new Date(year, month, 1).getDay();
+      // Get number of days in month
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      // Build grid: 7 columns, starting with Saturday in RTL? We'll keep order Sunday-Saturday.
+      // Our headers: یک (Mon), دو (Tue), سه (Wed), چهار (Thu), پنج (Fri), جمعه (Sat), شنبه (Sun)
+      // But Persian week starts Saturday. We'll adjust: we'll treat first day as Saturday (6) = index 0.
+      // Simpler: just use Sunday=0... but we'll map: شنبه (Saturday) is first column in Persian calendar.
+      // To match header order (شنبه, یک, دو, سه, چهار, پنج, جمعه) we need to shift.
+      // We'll create array of day names: ['شنبه','یک','دو','سه','چهار','پنج','جمعه']
+      // and set starting offset so that first day of month aligns correctly.
+      // In JS, getDay() returns 0=Sun, 6=Sat. So Saturday is 6. We'll make Saturday as index 0.
+      const persianWeek = ['شنبه', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'جمعه'];
+      // Adjust firstDay: 6 (Sat)->0, 0 (Sun)->1, 1 (Mon)->2, ... 5 (Fri)->6
+      const startOffset = (firstDay + 1) % 7; // because (6+1)%7=0, (0+1)%7=1, etc.
+
+      let cellsHtml = '';
+      // Add empty cells before first day
+      for (let i = 0; i < startOffset; i++) {
+        cellsHtml += '<div class="day-cell empty"></div>';
+      }
+
+      // Fill days
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isActive = activeDays.has(d);
+        cellsHtml += `<div class="day-cell${isActive ? ' active' : ''}">${d}</div>`;
+      }
+
+      // Update grid HTML, keep headers
+      const headerHtml = persianWeek.map(day => `<div class="day-header">${day}</div>`).join('');
+      calendarGrid.innerHTML = headerHtml + cellsHtml;
+    }
+
+    function renderTaskLog() {
+      const year = currentYear;
+      const month = currentMonth;
+      // Filter tasks for selected month/year, sorted by date descending
+      const filtered = completedTasks
+        .filter(task => {
+          const [y, m] = task.date.split('-').map(Number);
+          return y === year && (m - 1) === month;
+        })
+        .sort((a, b) => b.date.localeCompare(a.date));
+
+      logCount.textContent = `${filtered.length} تسک`;
+
+      if (filtered.length === 0) {
+        taskLogContainer.innerHTML = '<div class="empty-state">هیچ تسک انجام‌شده‌ای در این ماه وجود ندارد.</div>';
+        return;
+      }
+
+      let html = '<div class="task-list">';
+      filtered.forEach(task => {
+        const dateObj = new Date(task.date);
+        const day = dateObj.getDate();
+        const monthName = persianMonths[dateObj.getMonth()];
+        const priorityClass = `priority-${task.priority}`;
+        const priorityLabels = { high: 'بالا', medium: 'متوسط', low: 'پایین' };
+
+        html += `
+          <div class="log-item">
+            <div class="log-date">
+              <span class="log-day">${day}</span>
+              <span>${monthName}</span>
+            </div>
+            <div class="log-content">
+              <div class="log-title">
+                <span class="priority-dot ${priorityClass}"></span>
+                ${task.title}
+              </div>
+              <div class="log-meta">
+                اولویت: ${priorityLabels[task.priority]}
+              </div>
+            </div>
+            <div class="log-xp">+${task.xp} XP</div>
+          </div>
+        `;
+      });
+      html += '</div>';
+      taskLogContainer.innerHTML = html;
+    }
+
+    function updateView() {
+      renderCalendar();
+      renderTaskLog();
+    }
+
+    // ── Event Listeners ────────────────────
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      if (currentMonth === 0) {
+        currentMonth = 11;
+        currentYear--;
+      } else {
+        currentMonth--;
+      }
+      updateView();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      if (currentMonth === 11) {
+        currentMonth = 0;
+        currentYear++;
+      } else {
+        currentMonth++;
+      }
+      updateView();
+    });
+
+    yearSelect.addEventListener('change', (e) => {
+      currentYear = parseInt(e.target.value);
+      updateView();
+    });
+
+    // ── Initial Render ─────────────────────
+    updateView();
+  </script>
+</body>
+</html>
