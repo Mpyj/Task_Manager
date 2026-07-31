@@ -68,11 +68,17 @@
           </div>
         </div>
 
+        <!-- Terms Checkbox (اجباری) -->
         <div class="row">
           <label class="check-label">
             <input type="checkbox" id="agreeTerms" required>
-            <span>I agree to the Terms</span>
+            <span>I agree to the <a href="#" style="color:var(--accent);">Terms of Service</a> and <a href="#" style="color:var(--accent);">Privacy Policy</a></span>
           </label>
+        </div>
+
+        <!-- پیام خطای تیک نزدن -->
+        <div class="error-msg" id="termsError" style="margin-bottom:12px;">
+          <span>⚠️ You must agree to the Terms of Service to continue</span>
         </div>
 
         <button type="submit" class="btn" id="submitBtn">

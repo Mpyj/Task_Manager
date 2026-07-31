@@ -7,6 +7,16 @@ document.addEventListener('DOMContentLoaded', function() {
         registerForm.addEventListener('submit', async function(e) {
             e.preventDefault();
             
+            // چک کردن تیک Terms
+            const agreeTerms = document.getElementById('agreeTerms');
+            const termsError = document.getElementById('termsError');
+            
+            if (!agreeTerms || !agreeTerms.checked) {
+                if (termsError) termsError.classList.add('show');
+                return;
+            }
+            if (termsError) termsError.classList.remove('show');
+            
             const username = document.getElementById('username')?.value;
             const email = document.getElementById('email')?.value;
             const password = document.getElementById('password')?.value;
@@ -47,6 +57,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (submitBtn) submitBtn.classList.remove('loading');
             }
         });
+        
+        // مخفی کردن خطای Terms وقتی تیک زده میشه
+        const agreeTermsCheckbox = document.getElementById('agreeTerms');
+        const termsErrorMsg = document.getElementById('termsError');
+        if (agreeTermsCheckbox && termsErrorMsg) {
+            agreeTermsCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    termsErrorMsg.classList.remove('show');
+                }
+            });
+        }
     }
     
     // ============ Login Form ============
@@ -57,6 +78,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             const username = document.getElementById('username')?.value;
             const password = document.getElementById('password')?.value;
+            const rememberMe = document.getElementById('remember')?.checked;
             
             if (!username || !password) {
                 showError('Please enter username and password');
@@ -68,6 +90,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (submitBtn) submitBtn.classList.add('loading');
                 
                 const result = await loginUser(username, password);
+                
+                // اگه Remember Me تیک نخورده باشه، از sessionStorage استفاده کن
+                // (ولی چون api.js از localStorage استفاده می‌کنه،
+                //  می‌تونیم موقع logout چک کنیم و پاک کنیم)
+                if (!rememberMe) {
+                    // علامت‌گذاری که کاربر نمی‌خواد Remember بشه
+                    sessionStorage.setItem('dontRemember', 'true');
+                } else {
+                    sessionStorage.removeItem('dontRemember');
+                }
                 
                 window.location.href = 'dashboard.html';
                 
