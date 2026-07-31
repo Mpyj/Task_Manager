@@ -27,6 +27,7 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     full_name = Column(String(100), nullable=True)
     avatar_style = Column(Integer, default=1)
+    avatar_url = Column(String(500), nullable=True)
 
     # سیستم XP و سطح
     xp = Column(BigInteger, default=0)
@@ -52,6 +53,7 @@ class User(Base):
     # روابط
     tasks = relationship("Task", back_populates="user", cascade="all, delete-orphan")
     achievements = relationship("UserAchievement", back_populates="user", cascade="all, delete-orphan")
+    
 
 
 # ============ مدل تسک ============

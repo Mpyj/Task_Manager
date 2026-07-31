@@ -3,7 +3,10 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
 from datetime import timedelta
-
+from fastapi import UploadFile, File
+import os
+import uuid
+from fastapi.responses import FileResponse
 from app.database import get_db
 from app.models import User
 from app.schemas import UserCreate, UserOut, Token, ChangePassword, UserUpdate
@@ -166,3 +169,53 @@ def update_profile(
     db.commit()
     db.refresh(current_user)
     return current_user
+
+
+# پوشه ذخیره عکس‌ها
+UPLOAD_DIR = "uploads/avatars"
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+# ============ آپلود عکس پروفایل ============
+@router.post("/upload-avatar")
+async def upload_avatar(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    # چک کردن نوع فایل
+    if not file.content_type or not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="فقط عکس مجاز است")
+    
+    # چک کردن سایز (حداکثر ۲ مگابایت)
+    contents = await file.read()
+    if len(contents) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="سایز عکس باید کمتر از ۲ مگابایت باشد")
+    
+    # ساخت اسم یکتا
+    ext = file.filename.split(".")[-1] if "." in file.filename else "jpg"
+    filename = f"{uuid.uuid4()}.{ext}"
+    filepath = os.path.join(UPLOAD_DIR, filename)
+    
+    # ذخیره فایل
+    with open(filepath, "wb") as f:
+        f.write(contents)
+    
+    # پاک کردن عکس قبلی
+    if current_user.avatar_url:
+        old_path = os.path.join(UPLOAD_DIR, os.path.basename(current_user.avatar_url))
+        if os.path.exists(old_path):
+            os.remove(old_path)
+    
+    # آپدیت کاربر
+    current_user.avatar_url = f"/uploads/avatars/{filename}"
+    db.commit()
+    
+    return {"message": "عکس با موفقیت آپلود شد", "avatar_url": current_user.avatar_url}
+
+# ============ دریافت عکس پروفایل ============
+@router.get("/avatar/{filename}")
+async def get_avatar(filename: str):
+    filepath = os.path.join(UPLOAD_DIR, filename)
+    if not os.path.exists(filepath):
+        raise HTTPException(status_code=404, detail="عکس پیدا نشد")
+    return FileResponse(filepath)

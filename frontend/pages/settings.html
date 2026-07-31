@@ -5,17 +5,133 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Settings – QuestBoard</title>
   <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .settings-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .avatar-upload-area {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    .avatar-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #a78bfa, #7c3aed);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+    
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    
+    .upload-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .file-input {
+      font-size: 13px;
+      color: var(--ink-muted);
+      padding: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+    
+    .file-input::-webkit-file-upload-button {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-weight: 600;
+      margin-right: 10px;
+    }
+    
+    .upload-btn {
+      width: auto;
+      padding: 8px 18px;
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    
+    .upload-btn:hover { background: var(--accent-hover); }
+    
+    .upload-status {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    
+    .divider-section {
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+  </style>
 </head>
 <body>
   <div class="app-shell">
+    <!-- Topbar -->
     <div class="topbar">
       <a href="dashboard.html" class="back-btn">← Back</a>
       <h1>⚙️ Settings</h1>
+      <div></div>
+    </div>
+
+    <!-- Profile Picture -->
+    <div class="settings-section">
+      <div class="section-title">📷 Profile Picture</div>
+      <div class="avatar-upload-area">
+        <div class="avatar-preview" id="avatarPreview">
+          <span id="avatarInitial">U</span>
+        </div>
+        <div class="upload-controls">
+          <input type="file" id="avatarFile" class="file-input" accept="image/*">
+          <button class="upload-btn" onclick="uploadAvatar()">📤 Upload Photo</button>
+          <span class="upload-status" id="uploadStatus"></span>
+        </div>
+      </div>
     </div>
 
     <!-- Update Profile -->
-    <div class="card" style="padding:20px; margin-bottom:20px;">
-      <h3 style="margin-bottom:16px;">👤 Update Profile</h3>
+    <div class="settings-section">
+      <div class="section-title">👤 Update Profile</div>
       <form id="updateProfileForm">
         <div class="field">
           <label for="updateUsername">Username</label>
@@ -29,76 +145,222 @@
           <label for="updateEmail">Email</label>
           <input type="email" id="updateEmail" placeholder="new@email.com">
         </div>
-        <button type="submit" class="btn">Update Profile</button>
+        <button type="submit" class="btn">💾 Update Profile</button>
       </form>
+      <div class="error-msg" id="profileError">
+        <span id="profileErrorText"></span>
+      </div>
+      <div class="success-msg" id="profileSuccess">
+        <span>Profile updated!</span>
+      </div>
     </div>
 
     <!-- Change Password -->
-    <div class="card" style="padding:20px; margin-bottom:20px;">
-      <h3 style="margin-bottom:16px;">🔒 Change Password</h3>
+    <div class="settings-section">
+      <div class="section-title">🔒 Change Password</div>
       <form id="changePasswordForm">
         <div class="field">
           <label for="currentPassword">Current Password</label>
-          <input type="password" id="currentPassword" required>
+          <input type="password" id="currentPassword" placeholder="Enter current password" required>
         </div>
         <div class="field">
           <label for="newPassword">New Password</label>
-          <input type="password" id="newPassword" required>
+          <input type="password" id="newPassword" placeholder="Enter new password" required>
         </div>
-        <button type="submit" class="btn">Change Password</button>
+        <button type="submit" class="btn">🔑 Change Password</button>
       </form>
+      <div class="error-msg" id="passwordError">
+        <span id="passwordErrorText"></span>
+      </div>
+      <div class="success-msg" id="passwordSuccess">
+        <span>Password changed!</span>
+      </div>
     </div>
 
-    <!-- Logout & Delete -->
-    <div class="card" style="padding:20px;">
+    <!-- Danger Zone -->
+    <div class="settings-section" style="border-color: var(--danger);">
+      <div class="section-title" style="color: var(--danger);">⚠️ Danger Zone</div>
       <button class="btn btn-secondary" onclick="logout()" style="margin-bottom:10px;">🚪 Logout</button>
-      <button class="btn btn-danger" onclick="deleteAccount()">⚠️ Delete Account</button>
+      <button class="btn btn-danger" onclick="deleteAccount()">🗑️ Delete Account</button>
     </div>
   </div>
 
   <script src="../assets/js/api.js"></script>
   <script>
-    if (!isLoggedIn()) { window.location.href = 'login.html'; }
+    // ============ چک لاگین ============
+    if (!isLoggedIn()) {
+      window.location.href = 'login.html';
+    }
 
-    document.getElementById('updateProfileForm')?.addEventListener('submit', async function(e) {
-      e.preventDefault();
-      const data = {};
-      const username = document.getElementById('updateUsername').value;
-      const fullName = document.getElementById('updateFullName').value;
-      const email = document.getElementById('updateEmail').value;
+    // ============ لود اطلاعات کاربر ============
+    async function loadUserData() {
+      try {
+        const user = await getCurrentUser();
+        
+        // نمایش عکس پروفایل
+        if (user.avatar_url) {
+          document.getElementById('avatarPreview').innerHTML = 
+            `<img src="http://127.0.0.1:8000${user.avatar_url}" alt="Avatar">`;
+        } else {
+          const initial = (user.full_name || user.username || 'U').charAt(0).toUpperCase();
+          document.getElementById('avatarInitial').textContent = initial;
+        }
+      } catch(e) {
+        console.error('Error loading user:', e);
+      }
+    }
+
+    // ============ آپلود عکس ============
+    async function uploadAvatar() {
+      const fileInput = document.getElementById('avatarFile');
+      const file = fileInput.files[0];
+      const statusEl = document.getElementById('uploadStatus');
       
+      if (!file) {
+        statusEl.textContent = '❌ لطفاً یک عکس انتخاب کن';
+        statusEl.style.color = 'var(--danger)';
+        return;
+      }
+      
+      // چک سایز (حداکثر ۲ مگابایت)
+      if (file.size > 2 * 1024 * 1024) {
+        statusEl.textContent = '❌ سایز عکس باید کمتر از ۲ مگابایت باشد';
+        statusEl.style.color = 'var(--danger)';
+        return;
+      }
+      
+      // چک نوع فایل
+      if (!file.type.startsWith('image/')) {
+        statusEl.textContent = '❌ فقط فایل عکس مجاز است';
+        statusEl.style.color = 'var(--danger)';
+        return;
+      }
+      
+      statusEl.textContent = '⏳ در حال آپلود...';
+      statusEl.style.color = 'var(--ink-muted)';
+      
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      try {
+        const response = await fetch('http://127.0.0.1:8000/auth/upload-avatar', {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + getToken()
+          },
+          body: formData
+        });
+        
+        if (!response.ok) {
+          const error = await response.json();
+          throw new Error(error.detail || 'خطا در آپلود');
+        }
+        
+        const data = await response.json();
+        statusEl.textContent = '✅ عکس با موفقیت آپلود شد!';
+        statusEl.style.color = 'var(--success)';
+        
+        // رفرش پیش‌نمایش
+        loadUserData();
+        
+      } catch(e) {
+        statusEl.textContent = '❌ ' + (e.message || 'خطا در آپلود');
+        statusEl.style.color = 'var(--danger)';
+      }
+    }
+
+    // ============ آپدیت پروفایل ============
+    document.getElementById('updateProfileForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const username = document.getElementById('updateUsername').value.trim();
+      const fullName = document.getElementById('updateFullName').value.trim();
+      const email = document.getElementById('updateEmail').value.trim();
+      
+      if (!username && !fullName && !email) {
+        showMsg('profileError', 'profileSuccess', 'لطفاً حداقل یک فیلد را پر کنید', true);
+        return;
+      }
+      
+      const data = {};
       if (username) data.username = username;
       if (fullName) data.full_name = fullName;
       if (email) data.email = email;
       
       try {
         await updateProfile(data);
-        alert('Profile updated!');
+        showMsg('profileError', 'profileSuccess', 'پروفایل با موفقیت آپدیت شد!', false);
+        this.reset();
+        loadUserData();
       } catch(e) {
-        alert(e.message);
+        showMsg('profileError', 'profileSuccess', e.message || 'خطا در آپدیت', true);
       }
     });
 
-    document.getElementById('changePasswordForm')?.addEventListener('submit', async function(e) {
+    // ============ تغییر رمز ============
+    document.getElementById('changePasswordForm').addEventListener('submit', async function(e) {
       e.preventDefault();
+      
       const current = document.getElementById('currentPassword').value;
       const newPass = document.getElementById('newPassword').value;
       
+      if (!current || !newPass) {
+        showMsg('passwordError', 'passwordSuccess', 'لطفاً همه فیلدها را پر کنید', true);
+        return;
+      }
+      
+      if (newPass.length < 8) {
+        showMsg('passwordError', 'passwordSuccess', 'رمز عبور باید حداقل ۸ کاراکتر باشد', true);
+        return;
+      }
+      
       try {
         await changePassword(current, newPass);
-        alert('Password changed!');
+        showMsg('passwordError', 'passwordSuccess', 'رمز عبور با موفقیت تغییر کرد!', false);
         this.reset();
       } catch(e) {
-        alert(e.message);
+        showMsg('passwordError', 'passwordSuccess', e.message || 'خطا در تغییر رمز', true);
       }
     });
 
-    function deleteAccount() {
-      if (confirm('Are you sure? This cannot be undone!')) {
-        alert('Account deleted (demo)');
-        logout();
+    // ============ توابع کمکی ============
+    function showMsg(errorId, successId, message, isError) {
+      const errorEl = document.getElementById(errorId);
+      const successEl = document.getElementById(successId);
+      const errorText = document.getElementById(errorId + 'Text');
+      
+      if (successEl) successEl.classList.remove('show');
+      if (errorEl) errorEl.classList.remove('show');
+      
+      if (isError) {
+        if (errorEl && errorText) {
+          errorText.textContent = message;
+          errorEl.classList.add('show');
+        } else {
+          alert(message);
+        }
+      } else {
+        if (successEl) {
+          const span = successEl.querySelector('span');
+          if (span) span.textContent = message;
+          successEl.classList.add('show');
+        } else {
+          alert(message);
+        }
       }
     }
+
+    function deleteAccount() {
+      if (confirm('آیا مطمئن هستید؟ این عمل قابل بازگشت نیست!')) {
+        if (confirm('واقعاً می‌خواهید حساب خود را برای همیشه حذف کنید؟')) {
+          alert('حساب کاربری حذف شد (نسخه نمایشی)');
+          logout();
+        }
+      }
+    }
+
+    // ============ لود اولیه ============
+    loadUserData();
   </script>
 </body>
 </html>

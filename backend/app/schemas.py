@@ -54,7 +54,7 @@ class UserOut(BaseModel):
     created_at: datetime
     last_login: Optional[datetime]
     streak_days: int
-
+    avatar_url: Optional[str] = None
     model_config = {"from_attributes": True}
 
 

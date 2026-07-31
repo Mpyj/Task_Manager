@@ -4,7 +4,7 @@ from app.database import engine, Base
 from app.routers import auth
 from app.routers import auth, tasks
 from app.routers import auth, tasks, profile
-
+from fastapi.staticfiles import StaticFiles
 
 
 
@@ -33,6 +33,7 @@ async def startup():
     except Exception as e:
         print(f"❌ خطا در ساخت جداول: {e}")
 
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 # روت‌ها
 app.include_router(auth.router)
 
