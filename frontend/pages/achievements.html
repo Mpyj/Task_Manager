@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Achievements – QuestBoard</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+    }
+    .badge-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      text-align: center;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .badge-card.locked { 
+      opacity: 0.5; 
+      filter: grayscale(0.5); 
+    }
+    .badge-card:hover { 
+      border-color: var(--accent); 
+      transform: translateY(-2px); 
+    }
+    .badge-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--accent-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 28px;
+    }
+    .badge-name { 
+      font-size: 15px; 
+      font-weight: 600; 
+      margin-bottom: 6px; 
+    }
+    .badge-desc { 
+      font-size: 12px; 
+      color: var(--ink-muted); 
+      margin-bottom: 10px; 
+    }
+    .badge-xp { 
+      font-size: 12px; 
+      color: var(--accent); 
+      font-weight: 600; 
+    }
+    .status-dot {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .status-dot.unlocked { background: var(--success); }
+    .status-dot.locked-badge { background: var(--ink-dim); }
+    .unlocked-count {
+      background: var(--accent-bg);
+      color: var(--accent);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .loading-text {
+      text-align: center;
+      padding: 40px;
+      color: var(--ink-muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="topbar">
+      <a href="dashboard.html" class="back-btn">← Back</a>
+      <h1>🏅 Achievements</h1>
+      <span class="unlocked-count" id="unlockedCount">0/0</span>
+    </div>
+
+    <div class="badge-grid" id="badgeGrid">
+      <p class="loading-text">Loading achievements...</p>
+    </div>
+  </div>
+
+  <script src="../assets/js/api.js"></script>
+  <script>
+    async function loadAchievements() {
+      // چک لاگین
+      if (!isLoggedIn()) {
+        window.location.href = 'login.html';
+        return;
+      }
+      
+      try {
+        console.log('🔄 Loading achievements...');
+        
+        // گرفتن دستاوردها از API
+        const achievements = await getAchievements();
+        
+        console.log('✅ Achievements loaded:', achievements);
+        
+        if (!achievements || achievements.length === 0) {
+          document.getElementById('badgeGrid').innerHTML = 
+            '<p style="text-align:center; padding:40px; color:var(--ink-muted);">No achievements found. Complete tasks to unlock them! 🏆</p>';
+          return;
+        }
+        
+        // شمارش باز شده‌ها
+        const unlocked = achievements.filter(a => a.unlocked).length;
+        document.getElementById('unlockedCount').textContent = `${unlocked}/${achievements.length}`;
+        
+        // آیکون‌ها
+        const icons = {
+          check: '✅',
+          calendar: '📅',
+          fire: '🔥',
+          star: '⭐',
+          shield: '🛡️',
+          bolt: '⚡'
+        };
+        
+        // رندر
+        document.getElementById('badgeGrid').innerHTML = achievements.map(a => `
+          <div class="badge-card ${a.unlocked ? '' : 'locked'}">
+            <div class="status-dot ${a.unlocked ? 'unlocked' : 'locked-badge'}"></div>
+            <div class="badge-icon">${icons[a.icon] || '🏆'}</div>
+            <div class="badge-name">${a.name}</div>
+            <div class="badge-desc">${a.description}</div>
+            <div class="badge-xp">+${a.xp_reward} XP</div>
+            ${a.unlocked 
+              ? '<div style="color:var(--success); font-size:11px; margin-top:6px;">✅ Unlocked</div>' 
+              : '<div style="color:var(--ink-dim); font-size:11px; margin-top:6px;">🔒 Locked</div>'}
+          </div>
+        `).join('');
+        
+      } catch (error) {
+        console.error('❌ Error loading achievements:', error);
+        document.getElementById('badgeGrid').innerHTML = 
+          `<p style="text-align:center; padding:40px; color:var(--danger);">
+            Error loading achievements: ${error.message}<br>
+            <small>Make sure the backend server is running on port 8000</small>
+          </p>`;
+      }
+    }
+    
+    // لود کن
+    loadAchievements();
+  </script>
+</body>
+</html>
