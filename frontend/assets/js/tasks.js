@@ -20,10 +20,10 @@ async function loadTasks() {
         if (currentPriority !== 'all') filters.priority = currentPriority;
         
         const tasks = await getTasks(filters);
-        renderTasks(tasks);
+        renderTasks(tasks || []);
     } catch (error) {
         console.error('Error loading tasks:', error);
-        showError('Failed to load tasks');
+        alert('Failed to load tasks');
     }
 }
 
@@ -31,15 +31,15 @@ function renderTasks(tasks) {
     const container = document.getElementById('taskList');
     if (!container) return;
     
-    if (tasks.length === 0) {
+    if (!tasks || tasks.length === 0) {
         container.innerHTML = '<p class="text-center text-muted" style="padding:40px;">No tasks found. Add one!</p>';
         return;
     }
     
     container.innerHTML = tasks.map(task => `
-        <div class="task-card ${task.status === 'done' ? 'done' : ''} ${task.priority}">
+        <div class="task-card ${task.status === 'done' ? 'done' : ''}" data-id="${task.id}">
             <button class="task-done-btn ${task.status === 'done' ? 'checked' : ''}" 
-                    onclick="completeTask(${task.id})" 
+                    onclick="completeTaskHandler(${task.id})" 
                     ${task.status === 'done' ? 'disabled' : ''}>
                 ✓
             </button>
@@ -48,7 +48,7 @@ function renderTasks(tasks) {
                 <div class="task-meta">
                     <span class="priority-badge priority-${task.priority}">${task.priority}</span>
                     ${task.due_date ? `<span>📅 ${task.due_date}</span>` : ''}
-                    <span>⚡ +${task.xp_reward} XP</span>
+                    <span>⚡ +${task.xp_reward || 10} XP</span>
                     ${task.status === 'done' ? '<span class="text-success">✅ Done</span>' : ''}
                 </div>
             </div>
@@ -61,7 +61,6 @@ function renderTasks(tasks) {
 }
 
 function setupEventListeners() {
-    // Add task button
     document.getElementById('addTaskBtn')?.addEventListener('click', () => {
         document.getElementById('addTaskModal').style.display = 'flex';
         document.getElementById('modalTitle').textContent = 'Add New Task';
@@ -72,15 +71,12 @@ function setupEventListeners() {
         document.getElementById('taskXp').value = '10';
     });
     
-    // Close modal
     document.getElementById('closeModal')?.addEventListener('click', () => {
         document.getElementById('addTaskModal').style.display = 'none';
     });
     
-    // Save task
     document.getElementById('saveTaskBtn')?.addEventListener('click', saveTask);
     
-    // Filter buttons
     document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
@@ -90,7 +86,6 @@ function setupEventListeners() {
         });
     });
     
-    // Priority filter
     document.querySelectorAll('.priority-filter-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             document.querySelectorAll('.priority-filter-btn').forEach(b => b.classList.remove('active'));
@@ -102,14 +97,14 @@ function setupEventListeners() {
 }
 
 async function saveTask() {
-    const id = document.getElementById('taskId').value;
-    const title = document.getElementById('taskTitle').value;
-    const priority = document.getElementById('taskPriority').value;
-    const dueDate = document.getElementById('taskDueDate').value;
-    const xpReward = document.getElementById('taskXp').value;
+    const id = document.getElementById('taskId')?.value;
+    const title = document.getElementById('taskTitle')?.value;
+    const priority = document.getElementById('taskPriority')?.value;
+    const dueDate = document.getElementById('taskDueDate')?.value;
+    const xpReward = document.getElementById('taskXp')?.value;
     
     if (!title) {
-        showError('Please enter a task title');
+        alert('Please enter a task title');
         return;
     }
     
@@ -117,36 +112,34 @@ async function saveTask() {
         if (id) {
             await updateTask(id, { title, priority, due_date: dueDate || null });
         } else {
-            await createTask({ title, priority, due_date: dueDate || null, xp_reward: xpReward });
+            await createTask({ title, priority, due_date: dueDate || null, xp_reward: parseInt(xpReward) || 10 });
         }
         
         document.getElementById('addTaskModal').style.display = 'none';
         loadTasks();
     } catch (error) {
-        showError(error.message);
+        alert(error.message || 'Error saving task');
     }
 }
 
-async function completeTask(taskId) {
+async function completeTaskHandler(taskId) {
     try {
         const result = await completeTask(taskId);
-        alert(`✅ Task completed! +${result.xp_gained} XP`);
-        if (result.leveled_up) {
-            alert(`🎉 Level Up! You are now Level ${result.level}!`);
+        const xpGained = result?.xp_gained || 0;
+        const leveledUp = result?.leveled_up || false;
+        const level = result?.level || 1;
+        
+        alert(`✅ Task completed! +${xpGained} XP`);
+        
+        if (leveledUp) {
+            alert(`🎉 Level Up! You are now Level ${level}!`);
         }
+        
         loadTasks();
     } catch (error) {
-        alert(error.message);
+        console.error('Complete task error:', error);
+        alert(error.message || 'Error completing task');
     }
-}
-
-function editTaskForm(taskId) {
-    const task = document.querySelector(`[data-id="${taskId}"]`);
-    // Simple approach: fetch and edit
-    document.getElementById('addTaskModal').style.display = 'flex';
-    document.getElementById('modalTitle').textContent = 'Edit Task';
-    document.getElementById('taskId').value = taskId;
-    // You'd normally fetch task details here
 }
 
 async function deleteTaskConfirm(taskId) {
@@ -155,11 +148,13 @@ async function deleteTaskConfirm(taskId) {
             await deleteTask(taskId);
             loadTasks();
         } catch (error) {
-            showError(error.message);
+            alert(error.message || 'Error deleting task');
         }
     }
 }
 
-function showError(message) {
-    alert(message);
+function editTaskForm(taskId) {
+    document.getElementById('addTaskModal').style.display = 'flex';
+    document.getElementById('modalTitle').textContent = 'Edit Task';
+    document.getElementById('taskId').value = taskId;
 }

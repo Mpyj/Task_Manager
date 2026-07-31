@@ -1,7 +1,6 @@
 // frontend/assets/js/dashboard.js
 
 document.addEventListener('DOMContentLoaded', async function() {
-    // چک کردن لاگین بودن
     if (!isLoggedIn()) {
         window.location.href = 'login.html';
         return;
@@ -12,57 +11,54 @@ document.addEventListener('DOMContentLoaded', async function() {
 
 async function loadDashboard() {
     try {
-        // گرفتن اطلاعات کاربر
         const user = await getCurrentUser();
         updateUserInfo(user);
 
-        // گرفتن آمار
         const stats = await getUserStats();
         updateStats(stats);
 
-        // گرفتن تسک‌های امروز
         const tasks = await getTasks({ date: 'today' });
         updateTaskList(tasks);
 
-        // گرفتن دستاوردها
         const achievements = await getAchievements();
         updateAchievements(achievements);
 
     } catch (error) {
-        console.error('خطا در بارگذاری داشبورد:', error);
+        console.error('Error loading dashboard:', error);
     }
 }
 
 function updateUserInfo(user) {
-    // آپدیت نام کاربر
     const nameEl = document.getElementById('userName');
     if (nameEl) nameEl.textContent = user.full_name || user.username;
 
-    // آپدیت لول
     const levelEl = document.getElementById('userLevel');
     if (levelEl) levelEl.textContent = `Level ${user.level}`;
 
-    // آپدیت XP
     const xpEl = document.getElementById('userXp');
     if (xpEl) xpEl.textContent = `${user.xp} XP`;
 
-    // آپدیت آواتار
     const avatarEl = document.getElementById('userAvatar');
     if (avatarEl) avatarEl.textContent = (user.full_name || user.username).charAt(0).toUpperCase();
 }
 
 function updateStats(stats) {
-    document.getElementById('tasksDone')?.textContent = stats.tasks_done || 0;
-    document.getElementById('streakDays')?.textContent = stats.streak_days || 0;
-    document.getElementById('totalXp')?.textContent = stats.xp || 0;
-    document.getElementById('coins')?.textContent = stats.coins || 0;
+    const tasksDone = document.getElementById('tasksDone');
+    const streakDays = document.getElementById('streakDays');
+    const totalXp = document.getElementById('totalXp');
+    const coins = document.getElementById('coins');
+
+    if (tasksDone) tasksDone.textContent = stats.tasks_done || 0;
+    if (streakDays) streakDays.textContent = stats.streak_days || 0;
+    if (totalXp) totalXp.textContent = stats.xp || 0;
+    if (coins) coins.textContent = stats.coins || 0;
 }
 
 function updateTaskList(tasks) {
     const container = document.getElementById('todayTasks');
     if (!container) return;
 
-    if (tasks.length === 0) {
+    if (!tasks || tasks.length === 0) {
         container.innerHTML = '<p class="text-muted text-center">No tasks for today 🎉</p>';
         return;
     }
@@ -74,7 +70,7 @@ function updateTaskList(tasks) {
             </button>
             <div class="task-info">
                 <div class="task-name">${task.title}</div>
-                <div class="task-meta">${task.priority} • +${task.xp_reward} XP</div>
+                <div class="task-meta">${task.priority} • +${task.xp_reward || 10} XP</div>
             </div>
         </div>
     `).join('');
@@ -84,13 +80,17 @@ function updateAchievements(achievements) {
     const container = document.getElementById('latestAchievement');
     if (!container) return;
 
-    const unlocked = achievements.filter(a => a.unlocked);
-    if (unlocked.length === 0) {
+    if (!achievements || achievements.length === 0) {
         container.innerHTML = '<p class="text-muted">No achievements yet. Keep going! 🚀</p>';
         return;
     }
 
-    // آخرین دستاورد
+    const unlocked = achievements.filter(a => a.unlocked);
+    if (unlocked.length === 0) {
+        container.innerHTML = '<p class="text-muted">No achievements unlocked yet. Complete tasks to earn them! 🏆</p>';
+        return;
+    }
+
     const latest = unlocked[unlocked.length - 1];
     container.innerHTML = `
         <div class="achievement-badge">
@@ -106,12 +106,21 @@ function updateAchievements(achievements) {
 async function toggleTask(taskId) {
     try {
         const result = await completeTask(taskId);
-        alert(`✅ Task completed! +${result.xp_gained} XP`);
-        if (result.leveled_up) {
-            alert(`🎉 Level Up! You are now Level ${result.level}!`);
+        
+        // چک کردن ایمن
+        const xpGained = result?.xp_gained || 0;
+        const leveledUp = result?.leveled_up || false;
+        const level = result?.level || 1;
+        
+        alert(`✅ Task completed! +${xpGained} XP`);
+        
+        if (leveledUp) {
+            alert(`🎉 Level Up! You are now Level ${level}!`);
         }
-        await loadDashboard(); // رفرش
+        
+        await loadDashboard();
     } catch (error) {
-        alert(error.message);
+        console.error('Toggle task error:', error);
+        alert(error.message || 'Error completing task');
     }
 }
