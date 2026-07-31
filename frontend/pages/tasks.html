@@ -4,831 +4,256 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tasks – QuestBoard</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0a0a0b;
-      --surface: #141416;
-      --surface-elevated: #1a1a1d;
-      --border: #27272a;
-      --border-focus: #a78bfa;
-      --ink: #fafafa;
-      --ink-muted: #a1a1aa;
-      --ink-dim: #71717a;
-      --accent: #a78bfa;
-      --accent-hover: #8b5cf6;
-      --accent-glow: rgba(167, 139, 250, 0.15);
-      --accent-bg: rgba(167, 139, 250, 0.08);
-      --danger: #ef4444;
-      --success: #22c55e;
-      --success-bg: rgba(34, 197, 94, 0.08);
-      --warning: #f59e0b;
-      --warning-bg: rgba(245, 158, 11, 0.08);
-      --priority-high: #ef4444;
-      --priority-medium: #f59e0b;
-      --priority-low: #22c55e;
-      --radius: 10px;
-      --radius-lg: 16px;
-      --radius-sm: 8px;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      min-height: 100vh;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .app-shell {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 24px 20px 40px;
-    }
-
-    /* ── Top Bar ────────────────────────── */
-    .topbar {
+    .filter-bar {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .back-btn {
-      display: flex;
-      align-items: center;
       gap: 8px;
-      background: none;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    
+    .filter-btn {
+      padding: 8px 14px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       color: var(--ink-muted);
-      padding: 8px 14px;
-      font-size: 13px;
       cursor: pointer;
+      font-size: 13px;
       transition: all 0.15s;
     }
-
-    .back-btn:hover {
-      color: var(--ink);
-      border-color: #3f3f46;
-      background: var(--surface-elevated);
-    }
-
-    .back-btn svg { width: 16px; height: 16px; }
-
-    .page-title {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .add-btn {
+    
+    .filter-btn.active {
       background: var(--accent);
       color: var(--bg);
-      border: none;
-      border-radius: var(--radius);
-      padding: 10px 18px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: background 0.15s, transform 0.1s;
+      border-color: var(--accent);
     }
-
-    .add-btn:hover { background: var(--accent-hover); }
-    .add-btn:active { transform: scale(0.97); }
-    .add-btn svg { width: 16px; height: 16px; }
-
-    /* ── Filters ────────────────────────── */
-    .filter-section {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 20px;
-      align-items: center;
+    
+    .filter-btn:hover {
+      border-color: var(--accent);
     }
-
-    .filter-group {
-      display: flex;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 4px;
-    }
-
-    .filter-btn {
-      padding: 7px 14px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 500;
-      background: transparent;
-      border: none;
-      color: var(--ink-muted);
-      cursor: pointer;
-      transition: all 0.15s;
-      white-space: nowrap;
-    }
-
-    .filter-btn:hover { color: var(--ink); }
-    .filter-btn.active {
-      background: var(--accent-bg);
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .separator {
-      width: 1px;
-      height: 24px;
-      background: var(--border);
-    }
-
-    /* ── Task List ──────────────────────── */
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
+    
     .task-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px 18px;
+      border-radius: var(--radius);
+      padding: 16px;
       display: flex;
       align-items: center;
       gap: 14px;
-      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 10px;
+      transition: all 0.15s;
     }
-
-    .task-card:hover { border-color: #3f3f46; }
-    .task-card.overdue { border-left: 3px solid var(--danger); }
-
-    .task-status-btn {
-      width: 22px;
-      height: 22px;
+    
+    .task-card:hover {
+      border-color: #3f3f46;
+    }
+    
+    .task-card.done {
+      opacity: 0.5;
+    }
+    
+    .task-card.done .task-title {
+      text-decoration: line-through;
+    }
+    
+    .task-done-btn {
+      width: 28px;
+      height: 28px;
       border-radius: 50%;
       border: 2px solid var(--border);
       background: transparent;
+      color: transparent;
       cursor: pointer;
-      flex-shrink: 0;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       transition: all 0.15s;
     }
-
-    .task-status-btn:hover { border-color: var(--accent); background: var(--accent-bg); }
-    .task-status-btn.done {
+    
+    .task-done-btn:hover {
+      border-color: var(--success);
+      color: var(--success);
+    }
+    
+    .task-done-btn.checked {
       background: var(--success);
       border-color: var(--success);
+      color: #fff;
     }
-
-    .task-status-btn.done svg { display: block; }
-    .task-status-btn svg {
-      width: 12px;
-      height: 12px;
-      stroke: #fff;
-      display: none;
-    }
-
+    
     .task-content {
       flex: 1;
-      min-width: 0;
     }
-
+    
     .task-title {
       font-size: 15px;
       font-weight: 600;
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      margin-bottom: 6px;
     }
-
-    .task-title.done-text {
-      text-decoration: line-through;
-      opacity: 0.5;
-    }
-
-    .priority-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .priority-high { background: var(--priority-high); }
-    .priority-medium { background: var(--priority-medium); }
-    .priority-low { background: var(--priority-low); }
-
+    
     .task-meta {
       display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 4px;
+      gap: 12px;
       font-size: 12px;
       color: var(--ink-dim);
+      flex-wrap: wrap;
     }
-
-    .task-meta span {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .task-meta svg { width: 13px; height: 13px; }
-
-    .repeat-badge {
-      background: var(--accent-bg);
-      color: var(--accent);
-      font-size: 11px;
+    
+    .priority-badge {
       padding: 2px 8px;
-      border-radius: 20px;
-      font-weight: 500;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
     }
-
+    
+    .priority-high {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+    
+    .priority-medium {
+      background: rgba(245, 158, 11, 0.15);
+      color: #f59e0b;
+    }
+    
+    .priority-low {
+      background: rgba(34, 197, 94, 0.15);
+      color: #22c55e;
+    }
+    
     .task-actions {
       display: flex;
       gap: 6px;
-      flex-shrink: 0;
     }
-
-    .icon-btn-sm {
-      width: 34px;
-      height: 34px;
+    
+    .icon-btn {
+      width: 32px;
+      height: 32px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--surface-elevated);
-      color: var(--ink-muted);
       cursor: pointer;
+      font-size: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: all 0.15s;
     }
-
-    .icon-btn-sm:hover {
+    
+    .icon-btn:hover {
       background: var(--surface);
-      color: var(--ink);
       border-color: #3f3f46;
     }
-
-    .icon-btn-sm svg { width: 15px; height: 15px; }
-    .delete-btn:hover { color: var(--danger); border-color: var(--danger); }
-
-    /* ── Empty State ────────────────────── */
-    .empty-state {
-      text-align: center;
-      padding: 48px 20px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      color: var(--ink-dim);
+    
+    .icon-btn.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
     }
-
-    .empty-state svg { width: 48px; height: 48px; margin-bottom: 12px; opacity: 0.4; }
-    .empty-state p { font-size: 14px; }
-
-    /* ── Modal Overlay ──────────────────── */
-    .modal-overlay {
+    
+    .modal {
+      display: none;
       position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(4px);
-      display: flex;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.7);
       align-items: center;
       justify-content: center;
-      padding: 20px;
       z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
     }
-
-    .modal-overlay.active {
-      opacity: 1;
-      pointer-events: all;
-    }
-
-    .modal {
+    
+    .modal-content {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 28px 24px;
-      width: 100%;
-      max-width: 480px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      padding: 24px;
+      width: 90%;
+      max-width: 440px;
     }
-
+    
     .modal-header {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      margin-bottom: 22px;
+      align-items: center;
+      margin-bottom: 20px;
     }
-
-    .modal-header h2 {
-      font-size: 18px;
-      font-weight: 600;
-    }
-
+    
     .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
       background: none;
       border: 1px solid var(--border);
       color: var(--ink-muted);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s;
-    }
-
-    .close-btn:hover { color: var(--ink); border-color: #3f3f46; }
-    .close-btn svg { width: 16px; height: 16px; }
-
-    .form-group {
-      margin-bottom: 18px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink-muted);
-      margin-bottom: 6px;
-    }
-
-    .form-group input,
-    .form-group select {
-      width: 100%;
-      height: 42px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0 14px;
-      font-size: 14px;
-      color: var(--ink);
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus {
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px var(--accent-glow);
-    }
-
-    .priority-options {
-      display: flex;
-      gap: 10px;
-    }
-
-    .priority-option {
-      flex: 1;
-    }
-
-    .priority-option input { display: none; }
-
-    .priority-option label {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 42px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background: var(--bg);
-      cursor: pointer;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink-muted);
-      transition: all 0.15s;
-    }
-
-    .priority-option input:checked + label {
-      border-color: var(--accent);
-      background: var(--accent-bg);
-      color: var(--ink);
-    }
-
-    .priority-dot-sm {
-      width: 10px;
-      height: 10px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-    }
-
-    .repeat-toggle {
-      display: flex;
-      align-items: center;
-      gap: 8px;
       cursor: pointer;
-      font-size: 14px;
-      color: var(--ink-muted);
-    }
-
-    .repeat-toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
-
-    .form-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 24px;
-    }
-
-    .btn {
-      flex: 1;
-      height: 42px;
-      border-radius: var(--radius);
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: var(--bg);
-      border: none;
-    }
-
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: transparent;
-      color: var(--ink-muted);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover { background: var(--surface-elevated); color: var(--ink); }
-
-    @media (max-width: 600px) {
-      .topbar { flex-direction: column; align-items: flex-start; }
-      .filter-section { flex-direction: column; align-items: flex-start; }
-      .task-card { flex-wrap: wrap; }
-      .task-actions { margin-left: auto; }
+      font-size: 18px;
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- ── Top Bar ──────────────────────────── -->
+    <!-- Topbar -->
     <div class="topbar">
-      <button class="back-btn" onclick="window.history.back()">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-        Back
-      </button>
-      <h1 class="page-title">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        Tasks
-      </h1>
-      <button class="add-btn" id="openAddModalBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Add Task
-      </button>
+      <a href="dashboard.html" class="back-btn">← Back</a>
+      <h1>📋 Tasks</h1>
+      <button class="btn" style="width:auto; padding:10px 18px;" id="addTaskBtn">+ Add Task</button>
     </div>
 
-    <!-- ── Filters ──────────────────────────── -->
-    <div class="filter-section">
-      <div class="filter-group" id="dateFilters">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="today">Today</button>
-        <button class="filter-btn" data-filter="tomorrow">Tomorrow</button>
-        <button class="filter-btn" data-filter="week">This Week</button>
-        <button class="filter-btn" data-filter="month">This Month</button>
-      </div>
-      <div class="separator"></div>
-      <div class="filter-group" id="statusFilters">
-        <button class="filter-btn active" data-status="all">All Status</button>
-        <button class="filter-btn" data-status="done">Done</button>
-        <button class="filter-btn" data-status="undone">Undone</button>
-        <button class="filter-btn" data-status="overdue">Overdue</button>
-      </div>
+    <!-- Filters -->
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="today">Today</button>
+      <button class="filter-btn" data-filter="week">This Week</button>
+      <span style="color:var(--border); margin:0 4px;">|</span>
+      <button class="priority-filter-btn active" data-priority="all">All Priorities</button>
+      <button class="priority-filter-btn" data-priority="high">🔴 High</button>
+      <button class="priority-filter-btn" data-priority="medium">🟡 Medium</button>
+      <button class="priority-filter-btn" data-priority="low">🟢 Low</button>
     </div>
 
-    <!-- ── Task List ────────────────────────── -->
-    <div id="taskContainer">
-      <!-- Tasks will be rendered here by JS -->
-    </div>
+    <!-- Task List -->
+    <div id="taskList"></div>
   </div>
 
-  <!-- ── Add/Edit Task Modal ──────────────── -->
-  <div class="modal-overlay" id="taskModal">
-    <div class="modal">
+  <!-- Add/Edit Task Modal -->
+  <div class="modal" id="addTaskModal">
+    <div class="modal-content">
       <div class="modal-header">
-        <h2 id="modalTitle">New Task</h2>
-        <button class="close-btn" id="closeModalBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+        <h3 id="modalTitle">Add New Task</h3>
+        <button class="close-btn" id="closeModal">✕</button>
       </div>
-      <form id="taskForm" novalidate>
-        <input type="hidden" id="taskId">
-        <div class="form-group">
-          <label for="taskTitle">Title</label>
-          <input type="text" id="taskTitle" placeholder="e.g., Review project proposal" required>
-        </div>
-        <div class="form-group">
-          <label>Priority</label>
-          <div class="priority-options">
-            <div class="priority-option">
-              <input type="radio" name="priority" id="priLow" value="low" checked>
-              <label for="priLow"><span class="priority-dot-sm priority-low"></span> Low</label>
-            </div>
-            <div class="priority-option">
-              <input type="radio" name="priority" id="priMedium" value="medium">
-              <label for="priMedium"><span class="priority-dot-sm priority-medium"></span> Medium</label>
-            </div>
-            <div class="priority-option">
-              <input type="radio" name="priority" id="priHigh" value="high">
-              <label for="priHigh"><span class="priority-dot-sm priority-high"></span> High</label>
-            </div>
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="dueDate">Due Date</label>
-          <input type="date" id="dueDate" required>
-        </div>
-        <div class="form-group">
-          <label class="repeat-toggle">
-            <input type="checkbox" id="isRepeatable">
-            <span>Repeatable task</span>
-          </label>
-        </div>
-        <div class="form-actions">
-          <button type="button" class="btn btn-secondary" id="cancelBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
-        </div>
-      </form>
+      <input type="hidden" id="taskId">
+      <div class="field">
+        <label for="taskTitle">Task Title</label>
+        <input type="text" id="taskTitle" placeholder="What do you need to do?" required>
+      </div>
+      <div class="field">
+        <label for="taskPriority">Priority</label>
+        <select id="taskPriority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="taskDueDate">Due Date</label>
+        <input type="date" id="taskDueDate">
+      </div>
+      <div class="field">
+        <label for="taskXp">XP Reward</label>
+        <input type="number" id="taskXp" value="10" min="1" max="100">
+      </div>
+      <button class="btn" id="saveTaskBtn">Save Task</button>
     </div>
   </div>
 
-  <script>
-    // ── Task Data ───────────────────────────
-    let tasks = [
-      { id: 1, title: 'Review project proposal', priority: 'high', dueDate: '2026-07-27', done: false, repeatable: false },
-      { id: 2, title: 'Morning standup meeting', priority: 'medium', dueDate: '2026-07-26', done: true, repeatable: true },
-      { id: 3, title: 'Update dependencies', priority: 'low', dueDate: '2026-07-28', done: false, repeatable: false },
-      { id: 4, title: 'Write unit tests for API', priority: 'high', dueDate: '2026-07-29', done: false, repeatable: false },
-      { id: 5, title: 'Plan sprint backlog', priority: 'medium', dueDate: '2026-07-25', done: false, repeatable: true },
-    ];
-
-    let currentFilter = 'all';
-    let currentStatus = 'all';
-    let editingTaskId = null;
-
-    // ── DOM Elements ────────────────────────
-    const taskContainer = document.getElementById('taskContainer');
-    const modalOverlay = document.getElementById('taskModal');
-    const modalTitle = document.getElementById('modalTitle');
-    const taskForm = document.getElementById('taskForm');
-    const taskIdInput = document.getElementById('taskId');
-    const taskTitleInput = document.getElementById('taskTitle');
-    const dueDateInput = document.getElementById('dueDate');
-    const isRepeatableCheckbox = document.getElementById('isRepeatable');
-    const openAddModalBtn = document.getElementById('openAddModalBtn');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const cancelBtn = document.getElementById('cancelBtn');
-    const dateFilterButtons = document.querySelectorAll('#dateFilters .filter-btn');
-    const statusFilterButtons = document.querySelectorAll('#statusFilters .filter-btn');
-
-    // ── Helpers ─────────────────────────────
-    function getTodayDateStr() {
-      const d = new Date();
-      return d.toISOString().split('T')[0];
-    }
-
-    function getTomorrowDateStr() {
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      return d.toISOString().split('T')[0];
-    }
-
-    function getEndOfWeekStr() {
-      const d = new Date();
-      const day = d.getDay();
-      const diff = d.getDate() - day + (day === 0 ? -6 : 1) + 6; // next Saturday
-      d.setDate(diff);
-      return d.toISOString().split('T')[0];
-    }
-
-    function getEndOfMonthStr() {
-      const d = new Date();
-      d.setMonth(d.getMonth() + 1, 0);
-      return d.toISOString().split('T')[0];
-    }
-
-    function isOverdue(task) {
-      if (task.done) return false;
-      const today = getTodayDateStr();
-      return task.dueDate < today;
-    }
-
-    function filterTasks() {
-      let filtered = [...tasks];
-
-      // Date filter
-      const today = getTodayDateStr();
-      const tomorrow = getTomorrowDateStr();
-      const endOfWeek = getEndOfWeekStr();
-      const endOfMonth = getEndOfMonthStr();
-
-      if (currentFilter === 'today') {
-        filtered = filtered.filter(t => t.dueDate === today);
-      } else if (currentFilter === 'tomorrow') {
-        filtered = filtered.filter(t => t.dueDate === tomorrow);
-      } else if (currentFilter === 'week') {
-        filtered = filtered.filter(t => t.dueDate >= today && t.dueDate <= endOfWeek);
-      } else if (currentFilter === 'month') {
-        filtered = filtered.filter(t => t.dueDate >= today && t.dueDate <= endOfMonth);
-      }
-
-      // Status filter
-      if (currentStatus === 'done') {
-        filtered = filtered.filter(t => t.done);
-      } else if (currentStatus === 'undone') {
-        filtered = filtered.filter(t => !t.done);
-      } else if (currentStatus === 'overdue') {
-        filtered = filtered.filter(t => isOverdue(t));
-      }
-
-      return filtered;
-    }
-
-    function renderTasks() {
-      const filtered = filterTasks();
-      if (filtered.length === 0) {
-        taskContainer.innerHTML = `
-          <div class="empty-state">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <p>No tasks found. Add a new one!</p>
-          </div>
-        `;
-        return;
-      }
-
-      let html = '<div class="task-list">';
-      filtered.forEach(task => {
-        const overdueClass = isOverdue(task) ? 'overdue' : '';
-        const doneClass = task.done ? 'done' : '';
-        const titleClass = task.done ? 'done-text' : '';
-        const priorityClass = `priority-${task.priority}`;
-        const priorityLabel = task.priority.charAt(0).toUpperCase() + task.priority.slice(1);
-        const repeatHtml = task.repeatable ? '<span class="repeat-badge">↻ Repeat</span>' : '';
-        const dueDateFormatted = new Date(task.dueDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-
-        html += `
-          <div class="task-card ${overdueClass}" data-id="${task.id}">
-            <button class="task-status-btn ${doneClass}" onclick="toggleTaskDone(${task.id})">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            </button>
-            <div class="task-content">
-              <div class="task-title ${titleClass}">
-                <span class="priority-dot ${priorityClass}"></span>
-                ${task.title}
-              </div>
-              <div class="task-meta">
-                <span>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  ${dueDateFormatted}
-                </span>
-                <span>${priorityLabel}</span>
-                ${repeatHtml}
-              </div>
-            </div>
-            <div class="task-actions">
-              <button class="icon-btn-sm" onclick="editTask(${task.id})" title="Edit">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-              </button>
-              <button class="icon-btn-sm delete-btn" onclick="deleteTask(${task.id})" title="Delete">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              </button>
-            </div>
-          </div>
-        `;
-      });
-      html += '</div>';
-      taskContainer.innerHTML = html;
-    }
-
-    // ── CRUD Operations ────────────────────
-    function openModal(task = null) {
-      if (task) {
-        modalTitle.textContent = 'Edit Task';
-        taskIdInput.value = task.id;
-        taskTitleInput.value = task.title;
-        document.querySelector(`input[name="priority"][value="${task.priority}"]`).checked = true;
-        dueDateInput.value = task.dueDate;
-        isRepeatableCheckbox.checked = task.repeatable;
-        editingTaskId = task.id;
-      } else {
-        modalTitle.textContent = 'New Task';
-        taskForm.reset();
-        taskIdInput.value = '';
-        document.getElementById('priLow').checked = true;
-        dueDateInput.value = getTodayDateStr();
-        isRepeatableCheckbox.checked = false;
-        editingTaskId = null;
-      }
-      modalOverlay.classList.add('active');
-    }
-
-    function closeModal() {
-      modalOverlay.classList.remove('active');
-      taskForm.reset();
-      editingTaskId = null;
-    }
-
-    function saveTask(e) {
-      e.preventDefault();
-      const title = taskTitleInput.value.trim();
-      if (!title) return;
-
-      const priority = document.querySelector('input[name="priority"]:checked').value;
-      const dueDate = dueDateInput.value;
-      const repeatable = isRepeatableCheckbox.checked;
-
-      if (editingTaskId) {
-        const task = tasks.find(t => t.id === editingTaskId);
-        if (task) {
-          task.title = title;
-          task.priority = priority;
-          task.dueDate = dueDate;
-          task.repeatable = repeatable;
-        }
-      } else {
-        const newId = tasks.length ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
-        tasks.push({
-          id: newId,
-          title,
-          priority,
-          dueDate,
-          done: false,
-          repeatable
-        });
-      }
-
-      closeModal();
-      renderTasks();
-    }
-
-    function deleteTask(id) {
-      if (confirm('Are you sure you want to delete this task?')) {
-        tasks = tasks.filter(t => t.id !== id);
-        renderTasks();
-      }
-    }
-
-    function editTask(id) {
-      const task = tasks.find(t => t.id === id);
-      if (task) openModal(task);
-    }
-
-    function toggleTaskDone(id) {
-      const task = tasks.find(t => t.id === id);
-      if (task) {
-        task.done = !task.done;
-        renderTasks();
-      }
-    }
-
-    // ── Event Listeners ────────────────────
-    openAddModalBtn.addEventListener('click', () => openModal());
-    closeModalBtn.addEventListener('click', closeModal);
-    cancelBtn.addEventListener('click', closeModal);
-    modalOverlay.addEventListener('click', (e) => {
-      if (e.target === modalOverlay) closeModal();
-    });
-    taskForm.addEventListener('submit', saveTask);
-
-    dateFilterButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        dateFilterButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentFilter = btn.dataset.filter;
-        renderTasks();
-      });
-    });
-
-    statusFilterButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        statusFilterButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentStatus = btn.dataset.status;
-        renderTasks();
-      });
-    });
-
-    // ── Initial render ─────────────────────
-    renderTasks();
-  </script>
+  <script src="../assets/js/api.js"></script>
+  <script src="../assets/js/tasks.js"></script>
 </body>
 </html>
