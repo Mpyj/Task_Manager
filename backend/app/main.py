@@ -2,6 +2,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import engine, Base
 from app.routers import auth
+from app.routers import auth, tasks
+
+
 
 app = FastAPI(
     title="Task Manager API",
@@ -37,3 +40,6 @@ def root():
 @app.get("/health")
 def health():
     return {"status": "ok"}
+# ============ ثبت روت‌ها ============
+app.include_router(auth.router)
+app.include_router(tasks.router)

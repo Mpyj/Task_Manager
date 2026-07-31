@@ -1,9 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from sqlalchemy.sql import func  # رفع: اضافه کردن import برای func.now()
+from sqlalchemy.sql import func
 from datetime import timedelta
-from typing import Optional
 
 from app.database import get_db
 from app.models import User
@@ -75,7 +74,7 @@ def login(
     if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="حساب کاربری شما غیرفعال شده است. لطفاً با پشتیبانی تماس بگیرید."
+            detail="حساب کاربری شما غیرفعال شده است"
         )
 
     # بررسی رمز عبور
@@ -107,7 +106,7 @@ def get_me(current_user: User = Depends(get_current_user)):
 
 
 # ============ تغییر رمز عبور ============
-@router.put("/change-password", response_model=dict)
+@router.put("/change-password")
 def change_password(
     data: ChangePassword,
     current_user: User = Depends(get_current_user),
@@ -134,13 +133,25 @@ def update_profile(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    # به‌روزرسانی نام کامل در صورت ارسال
+    # به‌روزرسانی نام کاربری
+    if data.username is not None:
+        existing = db.query(User).filter(
+            User.username == data.username,
+            User.id != current_user.id
+        ).first()
+        if existing:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="این نام کاربری قبلاً توسط کاربر دیگری استفاده شده است"
+            )
+        current_user.username = data.username
+
+    # به‌روزرسانی نام کامل
     if data.full_name is not None:
         current_user.full_name = data.full_name
 
-    # به‌روزرسانی ایمیل در صورت ارسال
+    # به‌روزرسانی ایمیل
     if data.email is not None:
-        # چک کردن تکراری نبودن ایمیل برای سایر کاربران
         existing = db.query(User).filter(
             User.email == data.email,
             User.id != current_user.id

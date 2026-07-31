@@ -1,12 +1,14 @@
 # app/services.py
 from sqlalchemy.orm import Session
-from app.models import User, Achievement, UserAchievement, DailyChallenge, UserChallenge
-from datetime import date, datetime, timezone
+from app.models import User, Achievement, UserAchievement, Task, TaskStatusEnum
+from datetime import date
+
 
 # XP مورد نیاز برای هر لول
 def xp_for_next_level(level: int) -> int:
     """محاسبه XP مورد نیاز برای لول بعدی"""
     return int(100 * (level ** 1.5))
+
 
 def add_xp(user: User, amount: int, db: Session) -> dict:
     """اضافه کردن XP به کاربر و بررسی لول‌آپ"""
@@ -19,40 +21,33 @@ def add_xp(user: User, amount: int, db: Session) -> dict:
         user.level += 1
         leveled_up = True
     
-    # به‌روزرسانی رکورد XP روزانه
-    today = date.today()
-    if user.last_activity_date == today:
-        # محاسبه XP امروز - در عمل باید از دیتابیس کوئری بزنی
-        pass
-    
     db.commit()
     
     # بررسی دستاوردها
-    check_achievements(user, db)
+    new_achievements = check_achievements(user, db)
     
     return {
         "xp_gained": amount,
         "current_xp": user.xp,
         "level": user.level,
-        "leveled_up": leveled_up
+        "leveled_up": leveled_up,
+        "new_achievements": new_achievements
     }
+
 
 def check_achievements(user: User, db: Session) -> list:
     """بررسی و اعطای دستاوردهای جدید"""
-    # تعداد کل تسک‌های انجام شده
-    from app.models import Task, TaskStatusEnum
     total_done = db.query(Task).filter(
         Task.user_id == user.id,
         Task.status == TaskStatusEnum.DONE
     ).count()
     
-    # پیدا کردن دستاوردهای جدید
     all_achievements = db.query(Achievement).all()
-    user_achievements = {ua.achievement_id for ua in user.achievements}
+    user_achievement_ids = {ua.achievement_id for ua in user.achievements}
     new_achievements = []
     
     for ach in all_achievements:
-        if ach.id in user_achievements:
+        if ach.id in user_achievement_ids:
             continue
         
         unlocked = False
@@ -74,15 +69,15 @@ def check_achievements(user: User, db: Session) -> list:
     
     return new_achievements
 
+
 def update_streak(user: User, db: Session):
     """به‌روزرسانی استریک روزانه"""
     today = date.today()
     
     if user.last_activity_date == today:
-        return  # امروز فعالیت داشته
+        return user.streak_days
     
-    yesterday = today.replace(day=today.day - 1) if today.day > 1 else today
-    if user.last_activity_date == yesterday:
+    if user.last_activity_date and (today - user.last_activity_date).days == 1:
         user.streak_days += 1
     else:
         user.streak_days = 1
