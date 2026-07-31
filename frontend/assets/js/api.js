@@ -190,5 +190,6 @@ async function getTaskHistory(month = null, year = null) {
 // ============ Logout ============
 function logout() {
     removeToken();
-    window.location.href = 'login.html';
+    // برو به صفحه اصلی (index.html در پوشه frontend)
+    window.location.href = '../index.html';
 }
