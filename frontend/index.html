@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuestBoard – Gamified Task Manager</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    .landing-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .hero-logo {
+      width: 80px;
+      height: 80px;
+      background: var(--accent);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      box-shadow: 0 0 40px var(--accent-glow);
+    }
+
+    .hero-logo svg {
+      width: 40px;
+      height: 40px;
+      fill: var(--bg);
+    }
+
+    .hero-title {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--accent), #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 500px;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hero-btn {
+      padding: 14px 32px;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      display: inline-block;
+    }
+
+    .hero-btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      border: none;
+    }
+
+    .hero-btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    .hero-btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .hero-btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      transform: translateY(-2px);
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      max-width: 900px;
+      margin-top: 60px;
+      width: 100%;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    .feature-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.5;
+    }
+
+    .auth-status {
+      margin-top: 40px;
+      font-size: 14px;
+      color: var(--ink-dim);
+    }
+
+    .auth-status a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .auth-status a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      .hero-title { font-size: 28px; }
+      .hero-subtitle { font-size: 14px; }
+      .features-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="landing-container">
+    <!-- Logo -->
+    <div class="hero-logo">
+      <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    </div>
+
+    <!-- Title -->
+    <h1 class="hero-title">QuestBoard</h1>
+    <p class="hero-subtitle">
+      Turn your daily tasks into an epic adventure. Level up, earn XP, unlock achievements, and compete with friends!
+    </p>
+
+    <!-- Buttons -->
+    <div class="hero-buttons">
+      <a href="pages/register.html" class="hero-btn hero-btn-primary">🚀 Get Started</a>
+      <a href="pages/login.html" class="hero-btn hero-btn-secondary">🔑 Sign In</a>
+    </div>
+
+    <!-- Features -->
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">XP & Level Up</div>
+        <div class="feature-desc">Earn XP for every completed task and level up your character</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏆</div>
+        <div class="feature-title">Achievements</div>
+        <div class="feature-desc">Unlock badges and medals for your milestones</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔥</div>
+        <div class="feature-title">Daily Streaks</div>
+        <div class="feature-desc">Keep your streak alive and earn bonus rewards</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Track Progress</div>
+        <div class="feature-desc">View your history and see how far you've come</div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p class="auth-status" id="authStatus">
+      <a href="pages/login.html">Already have an account?</a>
+    </p>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script>
+    // چک کن کاربر لاگین هست یا نه
+    if (isLoggedIn()) {
+      document.getElementById('authStatus').innerHTML = 
+        'You are logged in! <a href="pages/dashboard.html">Go to Dashboard</a>';
+      
+      // تغییر دکمه‌ها
+      document.querySelector('.hero-buttons').innerHTML = `
+        <a href="pages/dashboard.html" class="hero-btn hero-btn-primary">🎮 Go to Dashboard</a>
+        <a href="#" class="hero-btn hero-btn-secondary" onclick="logout()">🚪 Logout</a>
+      `;
+    }
+  </script>
+</body>
+</html>
