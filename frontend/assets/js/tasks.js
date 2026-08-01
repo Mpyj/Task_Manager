@@ -23,7 +23,6 @@ async function loadTasks() {
         renderTasks(tasks || []);
     } catch (error) {
         console.error('Error loading tasks:', error);
-        alert('Failed to load tasks');
     }
 }
 
@@ -32,32 +31,62 @@ function renderTasks(tasks) {
     if (!container) return;
     
     if (!tasks || tasks.length === 0) {
-        container.innerHTML = '<p class="text-center text-muted" style="padding:40px;">No tasks found. Add one!</p>';
+        container.innerHTML = '<p class="text-center text-muted" style="padding:40px;">No tasks found. Add one! ✨</p>';
         return;
     }
     
-    container.innerHTML = tasks.map(task => `
-        <div class="task-card ${task.status === 'done' ? 'done' : ''}" data-id="${task.id}">
-            <button class="task-done-btn ${task.status === 'done' ? 'checked' : ''}" 
-                    onclick="completeTaskHandler(${task.id})" 
-                    ${task.status === 'done' ? 'disabled' : ''}>
-                ✓
-            </button>
-            <div class="task-content">
-                <div class="task-title">${task.title}</div>
-                <div class="task-meta">
-                    <span class="priority-badge priority-${task.priority}">${task.priority}</span>
-                    ${task.due_date ? `<span>📅 ${task.due_date}</span>` : ''}
-                    <span>⚡ +${task.xp_reward || 10} XP</span>
-                    ${task.status === 'done' ? '<span class="text-success">✅ Done</span>' : ''}
+    container.innerHTML = tasks.map(task => {
+        const totalSubs = task.subtasks ? task.subtasks.length : 0;
+        const doneSubs = task.subtasks ? task.subtasks.filter(s => s.is_done).length : 0;
+        const progress = totalSubs > 0 ? Math.round((doneSubs / totalSubs) * 100) : 0;
+        
+        return `
+            <div class="task-card ${task.status === 'done' ? 'done' : ''}" data-id="${task.id}">
+                <button class="task-done-btn ${task.status === 'done' ? 'checked' : ''}" 
+                        onclick="completeTaskHandler(${task.id})" 
+                        ${task.status === 'done' ? 'disabled' : ''}>
+                    ✓
+                </button>
+                <div class="task-content">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-meta">
+                        <span class="priority-badge priority-${task.priority}">${task.priority}</span>
+                        ${task.due_date ? `<span>📅 ${task.due_date}</span>` : ''}
+                        <span>⚡ +${task.xp_reward || 10} XP</span>
+                        ${totalSubs > 0 ? `<span>📊 ${progress}%</span>` : ''}
+                        ${task.status === 'done' ? '<span class="text-success">✅ Done</span>' : ''}
+                    </div>
+                    
+                    ${totalSubs > 0 ? `
+                        <div class="progress-bar-mini">
+                            <div class="progress-fill-mini" style="width:${progress}%;"></div>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="subtask-list">
+                        ${(task.subtasks || []).map(sub => `
+                            <div class="subtask-item ${sub.is_done ? 'done' : ''}">
+                                <button class="subtask-check ${sub.is_done ? 'checked' : ''}" 
+                                        onclick="toggleSubtask(${sub.id}, ${task.id})">
+                                    ${sub.is_done ? '✓' : ''}
+                                </button>
+                                <span>${sub.title}</span>
+                                <button class="subtask-delete" onclick="deleteSubtask(${sub.id}, ${task.id})" title="Delete step">🗑️</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    ${task.status !== 'done' ? `
+                        <button class="add-subtask-btn" onclick="addSubtaskPrompt(${task.id})">+ Add step</button>
+                    ` : ''}
+                </div>
+                <div class="task-actions">
+                    <button class="icon-btn" onclick="editTaskForm(${task.id})" title="Edit">✏️</button>
+                    <button class="icon-btn danger" onclick="deleteTaskConfirm(${task.id})" title="Delete">🗑️</button>
                 </div>
             </div>
-            <div class="task-actions">
-                <button class="icon-btn" onclick="editTaskForm(${task.id})" title="Edit">✏️</button>
-                <button class="icon-btn danger" onclick="deleteTaskConfirm(${task.id})" title="Delete">🗑️</button>
-            </div>
-        </div>
-    `).join('');
+        `;
+    }).join('');
 }
 
 function setupEventListeners() {
@@ -108,17 +137,29 @@ async function saveTask() {
         return;
     }
     
+    const params = new URLSearchParams();
+    params.append('title', title);
+    if (priority) params.append('priority', priority);
+    if (dueDate) params.append('due_date', dueDate);
+    if (xpReward) params.append('xp_reward', xpReward);
+    
     try {
         if (id) {
-            await updateTask(id, { title, priority, due_date: dueDate || null });
+            await fetch(`http://127.0.0.1:8000/tasks/${id}?${params.toString()}`, {
+                method: 'PUT',
+                headers: { 'Authorization': 'Bearer ' + getToken() }
+            });
         } else {
-            await createTask({ title, priority, due_date: dueDate || null, xp_reward: parseInt(xpReward) || 10 });
+            await fetch(`http://127.0.0.1:8000/tasks/?${params.toString()}`, {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + getToken() }
+            });
         }
         
         document.getElementById('addTaskModal').style.display = 'none';
         loadTasks();
     } catch (error) {
-        alert(error.message || 'Error saving task');
+        alert('Error saving task');
     }
 }
 
@@ -129,15 +170,14 @@ async function completeTaskHandler(taskId) {
         const leveledUp = result?.leveled_up || false;
         const level = result?.level || 1;
         
-        alert(`✅ Task completed! +${xpGained} XP`);
+        alert('✅ Task completed! +' + xpGained + ' XP');
         
         if (leveledUp) {
-            alert(`🎉 Level Up! You are now Level ${level}!`);
+            alert('🎉 Level Up! You are now Level ' + level + '!');
         }
         
         loadTasks();
     } catch (error) {
-        console.error('Complete task error:', error);
         alert(error.message || 'Error completing task');
     }
 }
@@ -148,7 +188,7 @@ async function deleteTaskConfirm(taskId) {
             await deleteTask(taskId);
             loadTasks();
         } catch (error) {
-            alert(error.message || 'Error deleting task');
+            alert('Error deleting task');
         }
     }
 }
@@ -157,4 +197,49 @@ function editTaskForm(taskId) {
     document.getElementById('addTaskModal').style.display = 'flex';
     document.getElementById('modalTitle').textContent = 'Edit Task';
     document.getElementById('taskId').value = taskId;
+}
+
+// ═══════════════════════════════════════
+// ══════ SubTask Functions ════════════
+// ═══════════════════════════════════════
+
+async function toggleSubtask(subtaskId, taskId) {
+    try {
+        await fetch(`http://127.0.0.1:8000/tasks/subtasks/${subtaskId}/toggle`, {
+            method: 'PUT',
+            headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        loadTasks();
+    } catch(e) {
+        console.error('Error toggling subtask:', e);
+    }
+}
+
+async function deleteSubtask(subtaskId, taskId) {
+    if (!confirm('Delete this step?')) return;
+    
+    try {
+        await fetch(`http://127.0.0.1:8000/tasks/subtasks/${subtaskId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        loadTasks();
+    } catch(e) {
+        console.error('Error deleting subtask:', e);
+    }
+}
+
+async function addSubtaskPrompt(taskId) {
+    const title = prompt('📝 Enter step title:');
+    if (!title || !title.trim()) return;
+    
+    try {
+        await fetch(`http://127.0.0.1:8000/tasks/${taskId}/subtasks?title=${encodeURIComponent(title.trim())}`, {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + getToken() }
+        });
+        loadTasks();
+    } catch(e) {
+        alert('Error adding step');
+    }
 }

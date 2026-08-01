@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, BigInteger, String, DateTime, Boolean, Text, ForeignKey, Date, Enum as SQLEnum
+from sqlalchemy import Column, Integer, BigInteger, String, DateTime, Boolean, Text, ForeignKey, Date, Enum as SQLEnum, Float
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from app.database import Base
@@ -53,7 +53,6 @@ class User(Base):
     # روابط
     tasks = relationship("Task", back_populates="user", cascade="all, delete-orphan")
     achievements = relationship("UserAchievement", back_populates="user", cascade="all, delete-orphan")
-    
 
 
 # ============ مدل تسک ============
@@ -75,10 +74,26 @@ class Task(Base):
     # ویژگی‌های گیمیفیکیشن
     xp_reward = Column(Integer, default=10)
     is_repeatable = Column(Boolean, default=False)
-    repeat_interval = Column(String(20), nullable=True)  # daily, weekly, monthly
+    repeat_interval = Column(String(20), nullable=True)
 
     # روابط
     user = relationship("User", back_populates="tasks")
+    subtasks = relationship("SubTask", back_populates="task", cascade="all, delete-orphan")
+
+
+# ============ مدل زیرتسک (SubTask) ============
+class SubTask(Base):
+    __tablename__ = "subtasks"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    task_id = Column(Integer, ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False)
+    title = Column(String(200), nullable=False)
+    is_done = Column(Boolean, default=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), default=func.now())
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+
+    # رابطه
+    task = relationship("Task", back_populates="subtasks")
 
 
 # ============ مدل دستاورد ============
@@ -90,7 +105,7 @@ class Achievement(Base):
     description = Column(String(300), nullable=False)
     icon = Column(String(50), nullable=False)
     xp_reward = Column(Integer, default=50)
-    condition_type = Column(String(50), nullable=False)  # tasks_count, streak_days, level_reach
+    condition_type = Column(String(50), nullable=False)
     condition_value = Column(Integer, nullable=False)
 
     # روابط

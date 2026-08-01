@@ -1,7 +1,6 @@
 from pydantic import BaseModel, EmailStr, Field, field_validator
-from typing import Optional
+from typing import Optional, List
 from datetime import datetime, date
-from enum import Enum
 import re
 
 
@@ -47,6 +46,7 @@ class UserOut(BaseModel):
     username: str
     email: str
     full_name: Optional[str]
+    avatar_url: Optional[str] = None
     xp: int
     level: int
     is_active: bool
@@ -54,7 +54,7 @@ class UserOut(BaseModel):
     created_at: datetime
     last_login: Optional[datetime]
     streak_days: int
-    avatar_url: Optional[str] = None
+
     model_config = {"from_attributes": True}
 
 
@@ -90,3 +90,55 @@ class Token(BaseModel):
 
 class TokenData(BaseModel):
     username: Optional[str] = None
+
+
+# ============ زیرتسک‌ها (SubTasks) ============
+class SubTaskCreate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+
+
+class SubTaskOut(BaseModel):
+    id: int
+    task_id: int
+    title: str
+    is_done: bool
+    created_at: datetime
+    completed_at: Optional[datetime] = None
+
+    model_config = {"from_attributes": True}
+
+
+# ============ تسک‌ها ============
+class TaskCreate(BaseModel):
+    title: str = Field(..., min_length=1, max_length=200)
+    description: Optional[str] = None
+    priority: Optional[str] = "medium"
+    due_date: Optional[date] = None
+    xp_reward: Optional[int] = 10
+    is_repeatable: Optional[bool] = False
+
+
+class TaskUpdate(BaseModel):
+    title: Optional[str] = Field(None, min_length=1, max_length=200)
+    description: Optional[str] = None
+    priority: Optional[str] = None
+    due_date: Optional[date] = None
+    is_repeatable: Optional[bool] = None
+
+
+class TaskOut(BaseModel):
+    id: int
+    user_id: int
+    title: str
+    description: Optional[str]
+    priority: str
+    status: str
+    due_date: Optional[date]
+    created_at: datetime
+    completed_at: Optional[datetime]
+    xp_reward: int
+    is_repeatable: bool
+    repeat_interval: Optional[str]
+    subtasks: List[SubTaskOut] = []
+
+    model_config = {"from_attributes": True}

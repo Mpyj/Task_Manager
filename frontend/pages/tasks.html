@@ -50,14 +50,14 @@
       border-radius: var(--radius);
       padding: 16px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 14px;
       margin-bottom: 10px;
       transition: all 0.15s;
     }
     
     .task-card:hover { border-color: #3f3f46; }
-    .task-card.done { opacity: 0.5; }
+    .task-card.done { opacity: 0.6; }
     .task-card.done .task-title { text-decoration: line-through; }
     
     .task-done-btn {
@@ -74,6 +74,7 @@
       justify-content: center;
       flex-shrink: 0;
       transition: all 0.15s;
+      margin-top: 2px;
     }
     
     .task-done-btn:hover {
@@ -87,7 +88,7 @@
       color: #fff;
     }
     
-    .task-content { flex: 1; }
+    .task-content { flex: 1; min-width: 0; }
     .task-title { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
     
     .task-meta {
@@ -97,6 +98,7 @@
       color: var(--ink-dim);
       flex-wrap: wrap;
       align-items: center;
+      margin-bottom: 8px;
     }
     
     .priority-badge {
@@ -111,7 +113,7 @@
     .priority-medium { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
     .priority-low { background: rgba(34, 197, 94, 0.15); color: #22c55e; }
     
-    .task-actions { display: flex; gap: 6px; }
+    .task-actions { display: flex; gap: 6px; flex-shrink: 0; }
     
     .icon-btn {
       width: 32px;
@@ -139,6 +141,109 @@
       color: var(--danger);
     }
     
+    /* ══════ SubTask Styles ══════ */
+    .progress-bar-mini {
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 8px 0;
+      overflow: hidden;
+    }
+    
+    .progress-fill-mini {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #7c3aed);
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+    
+    .subtask-list {
+      margin-top: 6px;
+    }
+    
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    
+    .subtask-item.done {
+      text-decoration: line-through;
+      opacity: 0.5;
+    }
+    
+    .subtask-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    
+    .subtask-check:hover {
+      border-color: var(--success);
+      color: var(--success);
+    }
+    
+    .subtask-check.checked {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+    
+    .subtask-delete {
+      background: none;
+      border: none;
+      color: var(--ink-dim);
+      cursor: pointer;
+      font-size: 11px;
+      padding: 2px 4px;
+      margin-left: auto;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    
+    .subtask-item:hover .subtask-delete {
+      opacity: 1;
+    }
+    
+    .subtask-delete:hover {
+      color: var(--danger);
+    }
+    
+    .add-subtask-btn {
+      background: none;
+      border: 1px dashed var(--border);
+      color: var(--ink-muted);
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      margin-top: 8px;
+      transition: all 0.15s;
+      width: 100%;
+      text-align: center;
+    }
+    
+    .add-subtask-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-bg);
+    }
+    
+    /* ══════ Modal ══════ */
     .modal {
       display: none;
       position: fixed;

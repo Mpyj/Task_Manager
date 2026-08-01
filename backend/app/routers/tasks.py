@@ -1,11 +1,12 @@
 # app/routers/tasks.py
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone, date
 from typing import Optional, List
 
 from app.database import get_db
-from app.models import User, Task, TaskStatusEnum, PriorityEnum
+from app.models import User, Task, SubTask, TaskStatusEnum
+from app.schemas import TaskCreate, TaskUpdate, TaskOut, SubTaskCreate, SubTaskOut
 from app.utils import get_current_user
 from app.services import add_xp, update_streak
 
@@ -13,7 +14,7 @@ router = APIRouter(prefix="/tasks", tags=["Tasks"])
 
 
 # ============ دریافت همه تسک‌ها ============
-@router.get("/")
+@router.get("/", response_model=List[TaskOut])
 def get_tasks(
     status_filter: Optional[str] = None,
     priority_filter: Optional[str] = None,
@@ -36,7 +37,8 @@ def get_tasks(
     if date_filter == "today":
         query = query.filter(Task.due_date == today)
     elif date_filter == "tomorrow":
-        tomorrow = today.replace(day=today.day + 1) if today.day < 28 else today
+        from datetime import timedelta
+        tomorrow = today + timedelta(days=1)
         query = query.filter(Task.due_date == tomorrow)
     elif date_filter == "week":
         from datetime import timedelta
@@ -49,10 +51,28 @@ def get_tasks(
     return tasks
 
 
+# ============ دریافت یک تسک ============
+@router.get("/{task_id}", response_model=TaskOut)
+def get_task(
+    task_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    task = db.query(Task).filter(
+        Task.id == task_id,
+        Task.user_id == current_user.id
+    ).first()
+    
+    if not task:
+        raise HTTPException(status_code=404, detail="تسک پیدا نشد")
+    
+    return task
+
+
 # ============ افزودن تسک جدید ============
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("/", response_model=TaskOut, status_code=status.HTTP_201_CREATED)
 def create_task(
-    title: str,
+    title: str = Query(..., min_length=1, max_length=200),
     description: Optional[str] = None,
     priority: str = "medium",
     due_date: Optional[date] = None,
@@ -81,7 +101,45 @@ def create_task(
     return new_task
 
 
-# ============ علامت‌گذاری به عنوان انجام‌شده ============
+# ============ ویرایش تسک ============
+@router.put("/{task_id}", response_model=TaskOut)
+def update_task(
+    task_id: int,
+    title: Optional[str] = Query(None, min_length=1, max_length=200),
+    description: Optional[str] = None,
+    priority: Optional[str] = None,
+    due_date: Optional[date] = None,
+    is_repeatable: Optional[bool] = None,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    task = db.query(Task).filter(
+        Task.id == task_id,
+        Task.user_id == current_user.id
+    ).first()
+    
+    if not task:
+        raise HTTPException(status_code=404, detail="تسک پیدا نشد")
+    
+    if title is not None:
+        task.title = title
+    if description is not None:
+        task.description = description
+    if priority is not None:
+        if priority not in ["low", "medium", "high"]:
+            raise HTTPException(status_code=400, detail="اولویت نامعتبر است")
+        task.priority = priority
+    if due_date is not None:
+        task.due_date = due_date
+    if is_repeatable is not None:
+        task.is_repeatable = is_repeatable
+    
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+# ============ انجام تسک (Complete) ============
 @router.put("/{task_id}/done")
 def complete_task(
     task_id: int,
@@ -121,44 +179,6 @@ def complete_task(
     }
 
 
-# ============ ویرایش تسک ============
-@router.put("/{task_id}")
-def update_task(
-    task_id: int,
-    title: Optional[str] = None,
-    description: Optional[str] = None,
-    priority: Optional[str] = None,
-    due_date: Optional[date] = None,
-    is_repeatable: Optional[bool] = None,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
-):
-    task = db.query(Task).filter(
-        Task.id == task_id,
-        Task.user_id == current_user.id
-    ).first()
-    
-    if not task:
-        raise HTTPException(status_code=404, detail="تسک پیدا نشد")
-    
-    if title is not None:
-        task.title = title
-    if description is not None:
-        task.description = description
-    if priority is not None:
-        if priority not in ["low", "medium", "high"]:
-            raise HTTPException(status_code=400, detail="اولویت نامعتبر است")
-        task.priority = priority
-    if due_date is not None:
-        task.due_date = due_date
-    if is_repeatable is not None:
-        task.is_repeatable = is_repeatable
-    
-    db.commit()
-    db.refresh(task)
-    return task
-
-
 # ============ حذف تسک ============
 @router.delete("/{task_id}")
 def delete_task(
@@ -178,3 +198,78 @@ def delete_task(
     db.commit()
     
     return {"message": "تسک با موفقیت حذف شد 🗑️"}
+
+
+# ═══════════════════════════════════════════
+# ============ مدیریت ساب‌تسک‌ها ============
+# ═══════════════════════════════════════════
+
+# ============ اضافه کردن ساب‌تسک ============
+@router.post("/{task_id}/subtasks", response_model=SubTaskOut, status_code=status.HTTP_201_CREATED)
+def add_subtask(
+    task_id: int,
+    title: str = Query(..., min_length=1, max_length=200),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    # چک کن تسک مال این کاربره
+    task = db.query(Task).filter(
+        Task.id == task_id,
+        Task.user_id == current_user.id
+    ).first()
+    if not task:
+        raise HTTPException(status_code=404, detail="تسک پیدا نشد")
+    
+    subtask = SubTask(
+        task_id=task_id,
+        title=title
+    )
+    db.add(subtask)
+    db.commit()
+    db.refresh(subtask)
+    return subtask
+
+
+# ============ تغییر وضعیت ساب‌تسک (انجام/ناتمام) ============
+@router.put("/subtasks/{subtask_id}/toggle")
+def toggle_subtask(
+    subtask_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    subtask = db.query(SubTask).join(Task).filter(
+        SubTask.id == subtask_id,
+        Task.user_id == current_user.id
+    ).first()
+    
+    if not subtask:
+        raise HTTPException(status_code=404, detail="ساب‌تسک پیدا نشد")
+    
+    subtask.is_done = not subtask.is_done
+    if subtask.is_done:
+        subtask.completed_at = datetime.now(timezone.utc)
+    else:
+        subtask.completed_at = None
+    
+    db.commit()
+    return {"message": "ok", "is_done": subtask.is_done, "subtask_id": subtask.id}
+
+
+# ============ حذف ساب‌تسک ============
+@router.delete("/subtasks/{subtask_id}")
+def delete_subtask(
+    subtask_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    subtask = db.query(SubTask).join(Task).filter(
+        SubTask.id == subtask_id,
+        Task.user_id == current_user.id
+    ).first()
+    
+    if not subtask:
+        raise HTTPException(status_code=404, detail="ساب‌تسک پیدا نشد")
+    
+    db.delete(subtask)
+    db.commit()
+    return {"message": "ساب‌تسک حذف شد"}
