@@ -1,76 +1,83 @@
 # 🎮 QuestBoard - Gamified Task Manager
 
-🌐 Languages:
-- 🇺🇸 English
-- 🇮🇷 فارسی: [README_FA.md](README_FA.md)
-
-A gamified task management application that transforms your daily tasks into an adventure.
+<p align="center">
+  A gamified task management application that transforms your daily tasks into an adventure.
+</p>
 
 Complete tasks, earn XP, level up, unlock achievements, maintain daily streaks, and track your productivity like a video game.
 
 ---
 
-## ✨ Features
+## 🌐 Language
 
-### 🔐 Authentication
+* 🇺🇸 English
+* 🇮🇷 فارسی: [README_FA.md](README_FA.md)
+
+---
+
+# ✨ Features
+
+## 🔐 Authentication
 
 * User registration and login
 * JWT-based authentication
 * Profile management
 * Password management
 
-### 📋 Task Management
+## 📋 Task Management
 
 * Create, update, and delete tasks
-* Task priorities
-* Due dates
-* Task filtering
+* Set task priorities
+* Add due dates
+* Filter tasks
 
-### 📝 Subtasks & Progress
+## 📝 Subtasks & Progress Tracking
 
-* Break tasks into smaller steps
+* Break large tasks into smaller steps
 * Track completion progress visually
 
-### ⚡ XP & Level System
+## ⚡ XP & Level System
 
 * Earn XP by completing tasks
 * Level up your account
+* Progress through different levels
 
-### 🏆 Achievements
+## 🏆 Achievement System
 
-* Unlock unique achievements and medals
+* Unlock unique achievements
+* Collect achievement medals
 
-### 🔥 Daily Streaks
+## 🔥 Daily Streak System
 
-* Track your daily consistency
+* Track daily activity
 * Build productive habits
 
-### 📊 Statistics
+## 📊 Statistics
 
 * View task history
 * Track personal productivity
 
-### 🖼️ Avatar Upload
+## 🖼️ Avatar Upload
 
 * Upload a custom profile picture
 
-### 🎨 Gaming UI
+## 🎨 Gaming UI
 
 * Dark gaming theme
-* Responsive design
+* Responsive interface
 
 ---
 
 # 🛠️ Tech Stack
 
-| Layer          | Technology                    |
-| -------------- | ----------------------------- |
-| Backend        | Python 3.11 + FastAPI         |
-| Database       | PostgreSQL                    |
-| ORM            | SQLAlchemy                    |
-| Authentication | JWT + bcrypt                  |
-| Frontend       | HTML, CSS, Vanilla JavaScript |
-| API Docs       | Swagger UI                    |
+| Layer             | Technology                    |
+| ----------------- | ----------------------------- |
+| Backend           | Python 3.11 + FastAPI         |
+| Database          | PostgreSQL                    |
+| ORM               | SQLAlchemy                    |
+| Authentication    | JWT + bcrypt                  |
+| Frontend          | HTML, CSS, Vanilla JavaScript |
+| API Documentation | Swagger UI                    |
 
 ---
 
@@ -122,15 +129,17 @@ questboard/
 
 ## Requirements
 
+Before running the project, make sure you have:
+
 * Python 3.10+
 * PostgreSQL
 * pip
 
 ---
 
-## Backend Setup
+# ⚙️ Backend Setup
 
-Clone repository:
+Clone the repository:
 
 ```bash
 git clone https://github.com/Mpyj/questboard.git
@@ -138,21 +147,21 @@ git clone https://github.com/Mpyj/questboard.git
 cd questboard/backend
 ```
 
-Create virtual environment:
+Create a virtual environment:
 
 ```bash
 python -m venv venv
 ```
 
-Activate:
+Activate the virtual environment:
 
-Windows:
+### Windows
 
 ```bash
 venv\Scripts\activate
 ```
 
-Linux/Mac:
+### Linux / macOS
 
 ```bash
 source venv/bin/activate
@@ -166,9 +175,9 @@ pip install -r requirements.txt
 
 ---
 
-## Environment Variables
+# 🔑 Environment Variables
 
-Create `.env` file:
+Create a `.env` file inside the backend folder:
 
 ```env
 DATABASE_URL=postgresql://postgres:password@localhost:5432/task_manager_db
@@ -182,7 +191,9 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 ---
 
-## Database Setup
+# 🗄️ Database Setup
+
+Create the database:
 
 ```bash
 psql -U postgres -c "CREATE DATABASE task_manager_db;"
@@ -190,13 +201,15 @@ psql -U postgres -c "CREATE DATABASE task_manager_db;"
 
 ---
 
-## Run Server
+# ▶️ Run Backend
+
+Start the FastAPI server:
 
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-API Documentation:
+API documentation:
 
 ```
 http://127.0.0.1:8000/docs
@@ -204,64 +217,103 @@ http://127.0.0.1:8000/docs
 
 ---
 
+# 🌐 Frontend Setup
+
+Open:
+
+```
+frontend/index.html
+```
+
+directly in your browser.
+
+You can also use VS Code Live Server.
+
+---
+
 # 📡 API Endpoints
 
 ## Authentication
 
-| Method | Endpoint                | Auth |
-| ------ | ----------------------- | ---- |
-| POST   | `/auth/register`        | ❌    |
-| POST   | `/auth/login`           | ❌    |
-| GET    | `/auth/me`              | ✅    |
-| PUT    | `/auth/update-profile`  | ✅    |
-| PUT    | `/auth/change-password` | ✅    |
-| POST   | `/auth/upload-avatar`   | ✅    |
+| Method | Endpoint                | Authentication |
+| ------ | ----------------------- | -------------- |
+| POST   | `/auth/register`        | ❌              |
+| POST   | `/auth/login`           | ❌              |
+| GET    | `/auth/me`              | ✅              |
+| PUT    | `/auth/update-profile`  | ✅              |
+| PUT    | `/auth/change-password` | ✅              |
+| POST   | `/auth/upload-avatar`   | ✅              |
 
 ---
 
 ## Tasks
 
-| Method | Endpoint           | Auth |
-| ------ | ------------------ | ---- |
-| GET    | `/tasks/`          | ✅    |
-| POST   | `/tasks/`          | ✅    |
-| PUT    | `/tasks/{id}`      | ✅    |
-| PUT    | `/tasks/{id}/done` | ✅    |
-| DELETE | `/tasks/{id}`      | ✅    |
+| Method | Endpoint           | Authentication |
+| ------ | ------------------ | -------------- |
+| GET    | `/tasks/`          | ✅              |
+| POST   | `/tasks/`          | ✅              |
+| PUT    | `/tasks/{id}`      | ✅              |
+| PUT    | `/tasks/{id}/done` | ✅              |
+| DELETE | `/tasks/{id}`      | ✅              |
 
 ---
 
-## Achievements
+## Subtasks
 
-| Icon | Achievement           | XP  |
-| ---- | --------------------- | --- |
-| ✅    | First completed task  | 50  |
-| 📅   | 7-day streak          | 100 |
-| 🔥   | 30-day streak         | 500 |
-| ⭐    | Complete 100 tasks    | 300 |
-| 🛡️  | Reach level 10        | 200 |
-| ⚡    | Complete 5 hard tasks | 150 |
+| Method | Endpoint                      | Authentication |
+| ------ | ----------------------------- | -------------- |
+| POST   | `/tasks/{id}/subtasks`        | ✅              |
+| PUT    | `/tasks/subtasks/{id}/toggle` | ✅              |
+| DELETE | `/tasks/subtasks/{id}`        | ✅              |
+
+---
+
+## Profile
+
+| Method | Endpoint                | Authentication |
+| ------ | ----------------------- | -------------- |
+| GET    | `/profile/stats`        | ✅              |
+| GET    | `/profile/achievements` | ✅              |
+| GET    | `/profile/history`      | ✅              |
+
+---
+
+# 🏆 Achievements
+
+| Icon | Achievement              | XP     |
+| ---- | ------------------------ | ------ |
+| ✅    | Complete your first task | 50 XP  |
+| 📅   | Maintain a 7-day streak  | 100 XP |
+| 🔥   | Maintain a 30-day streak | 500 XP |
+| ⭐    | Complete 100 tasks       | 300 XP |
+| 🛡️  | Reach level 10           | 200 XP |
+| ⚡    | Complete 5 hard tasks    | 150 XP |
 
 ---
 
 # 📸 Screenshots
 
-Place screenshots inside:
+Here are some screenshots from QuestBoard:
 
-```text
-screenshots/
-```
+## Landing Page
 
-Example:
+![Landing Page](screenshots/landing.png)
 
-```text
-screenshots/
-├── landing.png
-├── dashboard.png
-├── tasks.png
-├── achievements.png
-└── profile.png
-```
+## Dashboard
+
+![Dashboard](screenshots/dashboard.png)
+
+## Tasks
+
+![Tasks](screenshots/tasks.png)
+
+## Achievements
+
+![Achievements](screenshots/achievements.png)
+
+## Profile
+
+![Profile](screenshots/profile.png)
 
 ---
 
@@ -269,8 +321,8 @@ screenshots/
 
 ## Completed
 
-* ✅ Authentication
-* ✅ Task Management
+* ✅ User Authentication
+* ✅ Task CRUD
 * ✅ Subtasks
 * ✅ XP System
 * ✅ Level System
@@ -278,7 +330,7 @@ screenshots/
 * ✅ Daily Streaks
 * ✅ Avatar Upload
 
-## Future Plans
+## Future Improvements
 
 * ⬜ Google/GitHub OAuth
 * ⬜ Leaderboard
@@ -291,13 +343,14 @@ screenshots/
 **Mohamad Parsa**
 
 GitHub:
+
 https://github.com/Mpyj
 
 ---
 
 # 📝 License
 
-MIT License
+This project is licensed under the MIT License.
 
 ---
 

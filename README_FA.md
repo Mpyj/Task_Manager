@@ -1,8 +1,17 @@
 # 🎮 QuestBoard - مدیریت تسک با سیستم بازی‌گونه
 
-QuestBoard یک برنامه مدیریت وظایف با المان‌های گیمینگ است که کارهای روزانه را به یک ماجراجویی تبدیل می‌کند.
+<p align="center">
+  یک برنامه مدیریت وظایف با المان‌های گیمینگ برای تبدیل کارهای روزانه به یک ماجراجویی.
+</p>
 
-تسک‌ها را انجام بده، XP بگیر، لول آپ کن، دستاورد باز کن، استریک روزانه بساز و پیشرفت خودت را مثل یک بازی دنبال کن.
+تسک‌ها را انجام بده، XP دریافت کن، لول آپ کن، دستاورد باز کن، استریک روزانه بساز و میزان پیشرفت خودت را مثل یک بازی دنبال کن.
+
+---
+
+## 🌐 زبان
+
+* 🇺🇸 English: [README.md](README.md)
+* 🇮🇷 فارسی
 
 ---
 
@@ -11,34 +20,36 @@ QuestBoard یک برنامه مدیریت وظایف با المان‌های گ
 ## 🔐 احراز هویت
 
 * ثبت‌نام و ورود کاربران
-* احراز هویت با JWT
+* احراز هویت مبتنی بر JWT
 * مدیریت پروفایل
-* تغییر رمز عبور
+* مدیریت رمز عبور
 
 ## 📋 مدیریت تسک‌ها
 
-* ساخت، ویرایش و حذف تسک
-* تعیین اولویت
-* تعیین تاریخ انجام
+* ساخت، ویرایش و حذف تسک‌ها
+* تعیین اولویت برای تسک‌ها
+* اضافه کردن تاریخ انجام
 * فیلتر کردن تسک‌ها
 
-## 📝 زیرتسک‌ها و پیشرفت
+## 📝 زیرتسک‌ها و پیگیری پیشرفت
 
-* تقسیم تسک‌ها به مراحل کوچک‌تر
+* تقسیم کارهای بزرگ به مراحل کوچک‌تر
 * نمایش میزان پیشرفت انجام کار
 
 ## ⚡ سیستم XP و Level
 
 * دریافت XP با انجام تسک‌ها
 * ارتقای سطح کاربر
+* دنبال کردن مسیر پیشرفت
 
 ## 🏆 سیستم دستاوردها
 
-* باز کردن مدال‌ها و Achievement های مختلف
+* باز کردن Achievement های مختلف
+* جمع‌آوری مدال‌ها
 
-## 🔥 استریک روزانه
+## 🔥 سیستم استریک روزانه
 
-* دنبال کردن فعالیت روزانه
+* دنبال کردن فعالیت‌های روزانه
 * ساخت عادت‌های بهتر
 
 ## 📊 آمار و تاریخچه
@@ -59,20 +70,20 @@ QuestBoard یک برنامه مدیریت وظایف با المان‌های گ
 
 # 🛠️ تکنولوژی‌ها
 
-| بخش         | تکنولوژی                     |
-| ----------- | ---------------------------- |
-| بک‌اند      | Python 3.11 + FastAPI        |
-| دیتابیس     | PostgreSQL                   |
-| ORM         | SQLAlchemy                   |
-| احراز هویت  | JWT + bcrypt                 |
-| فرانت‌اند   | HTML + CSS + JavaScript خالص |
-| مستندات API | Swagger UI                   |
+| بخش         | تکنولوژی                      |
+| ----------- | ----------------------------- |
+| بک‌اند      | Python 3.11 + FastAPI         |
+| دیتابیس     | PostgreSQL                    |
+| ORM         | SQLAlchemy                    |
+| احراز هویت  | JWT + bcrypt                  |
+| فرانت‌اند   | HTML, CSS, Vanilla JavaScript |
+| مستندات API | Swagger UI                    |
 
 ---
 
 # 📂 ساختار پروژه
 
-```text
+```text id="hj5n3s"
 questboard/
 │
 ├── backend/
@@ -118,17 +129,19 @@ questboard/
 
 ## پیش‌نیازها
 
+قبل از اجرا مطمئن شوید موارد زیر نصب هستند:
+
 * Python 3.10+
 * PostgreSQL
 * pip
 
 ---
 
-## نصب بک‌اند
+# ⚙️ نصب بک‌اند
 
 کلون کردن پروژه:
 
-```bash
+```bash id="b5r7ra"
 git clone https://github.com/Mpyj/questboard.git
 
 cd questboard/backend
@@ -136,37 +149,37 @@ cd questboard/backend
 
 ساخت محیط مجازی:
 
-```bash
+```bash id="f9y0i6"
 python -m venv venv
 ```
 
-فعال‌سازی:
+فعال‌سازی محیط مجازی:
 
-Windows:
+### Windows
 
-```bash
+```bash id="6x0m5s"
 venv\Scripts\activate
 ```
 
-Linux/Mac:
+### Linux / macOS
 
-```bash
+```bash id="qhjzq4"
 source venv/bin/activate
 ```
 
 نصب وابستگی‌ها:
 
-```bash
+```bash id="6aj52d"
 pip install -r requirements.txt
 ```
 
 ---
 
-# ⚙️ تنظیمات Environment
+# 🔑 تنظیم متغیرهای محیطی
 
-یک فایل `.env` بساز:
+یک فایل `.env` داخل پوشه backend بسازید:
 
-```env
+```env id="2gl3gc"
 DATABASE_URL=postgresql://postgres:password@localhost:5432/task_manager_db
 
 SECRET_KEY=your-secret-key
@@ -180,21 +193,25 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 
 # 🗄️ ساخت دیتابیس
 
-```bash
+ساخت دیتابیس:
+
+```bash id="7zqf9u"
 psql -U postgres -c "CREATE DATABASE task_manager_db;"
 ```
 
 ---
 
-# ▶️ اجرای سرور
+# ▶️ اجرای بک‌اند
 
-```bash
+اجرای سرور FastAPI:
+
+```bash id="h67p8u"
 uvicorn app.main:app --reload --port 8000
 ```
 
 مستندات API:
 
-```
+```text id="w7t8kd"
 http://127.0.0.1:8000/docs
 ```
 
@@ -204,11 +221,11 @@ http://127.0.0.1:8000/docs
 
 فایل زیر را در مرورگر باز کنید:
 
-```
+```text id="tq6x5w"
 frontend/index.html
 ```
 
-یا از Live Server در VS Code استفاده کنید.
+همچنین می‌توانید از افزونه Live Server در VS Code استفاده کنید.
 
 ---
 
@@ -216,60 +233,85 @@ frontend/index.html
 
 ## احراز هویت
 
-| متد  | مسیر                    | نیاز به احراز |
-| ---- | ----------------------- | ------------- |
-| POST | `/auth/register`        | ❌             |
-| POST | `/auth/login`           | ❌             |
-| GET  | `/auth/me`              | ✅             |
-| PUT  | `/auth/update-profile`  | ✅             |
-| PUT  | `/auth/change-password` | ✅             |
-| POST | `/auth/upload-avatar`   | ✅             |
+| متد  | مسیر                    | احراز هویت |
+| ---- | ----------------------- | ---------- |
+| POST | `/auth/register`        | ❌          |
+| POST | `/auth/login`           | ❌          |
+| GET  | `/auth/me`              | ✅          |
+| PUT  | `/auth/update-profile`  | ✅          |
+| PUT  | `/auth/change-password` | ✅          |
+| POST | `/auth/upload-avatar`   | ✅          |
 
 ---
 
 ## تسک‌ها
 
-| متد    | مسیر               | نیاز به احراز |
-| ------ | ------------------ | ------------- |
-| GET    | `/tasks/`          | ✅             |
-| POST   | `/tasks/`          | ✅             |
-| PUT    | `/tasks/{id}`      | ✅             |
-| PUT    | `/tasks/{id}/done` | ✅             |
-| DELETE | `/tasks/{id}`      | ✅             |
+| متد    | مسیر               | احراز هویت |
+| ------ | ------------------ | ---------- |
+| GET    | `/tasks/`          | ✅          |
+| POST   | `/tasks/`          | ✅          |
+| PUT    | `/tasks/{id}`      | ✅          |
+| PUT    | `/tasks/{id}/done` | ✅          |
+| DELETE | `/tasks/{id}`      | ✅          |
+
+---
+
+## زیرتسک‌ها
+
+| متد    | مسیر                          | احراز هویت |
+| ------ | ----------------------------- | ---------- |
+| POST   | `/tasks/{id}/subtasks`        | ✅          |
+| PUT    | `/tasks/subtasks/{id}/toggle` | ✅          |
+| DELETE | `/tasks/subtasks/{id}`        | ✅          |
+
+---
+
+## پروفایل
+
+| متد | مسیر                    | احراز هویت |
+| --- | ----------------------- | ---------- |
+| GET | `/profile/stats`        | ✅          |
+| GET | `/profile/achievements` | ✅          |
+| GET | `/profile/history`      | ✅          |
 
 ---
 
 # 🏆 دستاوردها
 
-| آیکون | دستاورد           | XP  |
-| ----- | ----------------- | --- |
-| ✅     | انجام اولین تسک   | 50  |
-| 📅    | استریک ۷ روزه     | 100 |
-| 🔥    | استریک ۳۰ روزه    | 500 |
-| ⭐     | انجام ۱۰۰ تسک     | 300 |
-| 🛡️   | رسیدن به Level 10 | 200 |
-| ⚡     | انجام ۵ تسک سخت   | 150 |
+| آیکون | دستاورد           | XP     |
+| ----- | ----------------- | ------ |
+| ✅     | انجام اولین تسک   | 50 XP  |
+| 📅    | استریک ۷ روزه     | 100 XP |
+| 🔥    | استریک ۳۰ روزه    | 500 XP |
+| ⭐     | انجام ۱۰۰ تسک     | 300 XP |
+| 🛡️   | رسیدن به Level 10 | 200 XP |
+| ⚡     | انجام ۵ تسک سخت   | 150 XP |
 
 ---
 
 # 📸 تصاویر پروژه
 
-تصاویر را داخل پوشه زیر قرار دهید:
+چند تصویر از محیط QuestBoard:
 
-```text
-screenshots/
-```
+## صفحه اصلی
 
-نمونه:
+![صفحه اصلی](screenshots/landing.png)
 
-```text
-screenshots/
-├── landing.png
-├── dashboard.png
-├── tasks.png
-├── achievements.png
-└── profile.png
-```
+## داشبورد
+
+![داشبورد](screenshots/dashboard.png)
+
+## تسک‌ها
+
+![تسک‌ها](screenshots/tasks.png)
+
+## دستاوردها
+
+![دستاوردها](screenshots/achievements.png)
+
+## پروفایل
+
+![پروفایل](screenshots/profile.png)
 
 ---
 
@@ -277,7 +319,7 @@ screenshots/
 
 ## انجام شده
 
-* ✅ احراز هویت
+* ✅ احراز هویت کاربران
 * ✅ مدیریت تسک‌ها
 * ✅ زیرتسک‌ها
 * ✅ سیستم XP
@@ -286,10 +328,10 @@ screenshots/
 * ✅ استریک روزانه
 * ✅ آپلود آواتار
 
-## برنامه‌های آینده
+## بهبودهای آینده
 
 * ⬜ ورود با Google/GitHub
-* ⬜ لیدربورد
+* ⬜ سیستم Leaderboard
 * ⬜ پشتیبانی از PWA
 
 ---
