@@ -1,5 +1,9 @@
 # 🎮 QuestBoard - Gamified Task Manager
 
+🌐 Languages:
+- 🇺🇸 English
+- 🇮🇷 فارسی: [README_FA.md](README_FA.md)
+
 A gamified task management application that transforms your daily tasks into an adventure.
 
 Complete tasks, earn XP, level up, unlock achievements, maintain daily streaks, and track your productivity like a video game.
