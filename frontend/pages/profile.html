@@ -148,7 +148,7 @@
         // نمایش عکس پروفایل
         const avatarEl = document.getElementById('profileAvatar');
         if (user.avatar_url) {
-          avatarEl.innerHTML = '<img src="http://127.0.0.1:8000' + user.avatar_url + '" alt="Avatar">';
+          avatarEl.innerHTML = '<img src="https://task-manager-0maw.onrender.com' + user.avatar_url + '" alt="Avatar">';
         } else {
           avatarEl.textContent = (user.full_name || user.username).charAt(0).toUpperCase();
         }

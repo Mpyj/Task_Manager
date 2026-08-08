@@ -64,7 +64,7 @@ function updateUserInfo(user) {
     if (avatarEl) {
         // اگه عکس داره، عکس رو نشون بده
         if (user.avatar_url) {
-            avatarEl.innerHTML = `<img src="http://127.0.0.1:8000${user.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
+            avatarEl.innerHTML = `<img src="https://task-manager-0maw.onrender.com${user.avatar_url}" style="width:100%; height:100%; object-fit:cover; border-radius:50%;">`;
         } else {
             // اگه عکس نداره، حرف اول اسم رو نشون بده
             const name = user.full_name || user.username || 'U';

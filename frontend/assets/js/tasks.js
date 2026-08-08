@@ -145,12 +145,12 @@ async function saveTask() {
     
     try {
         if (id) {
-            await fetch(`http://127.0.0.1:8000/tasks/${id}?${params.toString()}`, {
+            await fetch(`https://task-manager-0maw.onrender.com/tasks/${id}?${params.toString()}`, {
                 method: 'PUT',
                 headers: { 'Authorization': 'Bearer ' + getToken() }
             });
         } else {
-            await fetch(`http://127.0.0.1:8000/tasks/?${params.toString()}`, {
+            await fetch(`https://task-manager-0maw.onrender.com/tasks/?${params.toString()}`, {
                 method: 'POST',
                 headers: { 'Authorization': 'Bearer ' + getToken() }
             });
@@ -205,7 +205,7 @@ function editTaskForm(taskId) {
 
 async function toggleSubtask(subtaskId, taskId) {
     try {
-        await fetch(`http://127.0.0.1:8000/tasks/subtasks/${subtaskId}/toggle`, {
+        await fetch(`https://task-manager-0maw.onrender.com/tasks/subtasks/${subtaskId}/toggle`, {
             method: 'PUT',
             headers: { 'Authorization': 'Bearer ' + getToken() }
         });
@@ -219,7 +219,7 @@ async function deleteSubtask(subtaskId, taskId) {
     if (!confirm('Delete this step?')) return;
     
     try {
-        await fetch(`http://127.0.0.1:8000/tasks/subtasks/${subtaskId}`, {
+        await fetch(`https://task-manager-0maw.onrender.com/tasks/subtasks/${subtaskId}`, {
             method: 'DELETE',
             headers: { 'Authorization': 'Bearer ' + getToken() }
         });
@@ -234,7 +234,7 @@ async function addSubtaskPrompt(taskId) {
     if (!title || !title.trim()) return;
     
     try {
-        await fetch(`http://127.0.0.1:8000/tasks/${taskId}/subtasks?title=${encodeURIComponent(title.trim())}`, {
+        await fetch(`https://task-manager-0maw.onrender.com/${taskId}/subtasks?title=${encodeURIComponent(title.trim())}`, {
             method: 'POST',
             headers: { 'Authorization': 'Bearer ' + getToken() }
         });
