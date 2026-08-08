@@ -1,6 +1,6 @@
 // frontend/assets/js/api.js
 
-const API_BASE = 'http://task-manager-0maw.onrender.com';
+const API_BASE = 'https://task-manager-0maw.onrender.com';
 
 // ============ توابع کمکی ============
 function getToken() {
