@@ -340,7 +340,7 @@ Here are some screenshots from QuestBoard:
 
 # 👤 Author
 
-**Mohamad Parsa**
+**Mpyj**
 
 GitHub:
 
