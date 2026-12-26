@@ -338,7 +338,7 @@ frontend/index.html
 
 # 👤 سازنده
 
-**Mohamad Parsa**
+**Mpyj**
 
 GitHub:
 
